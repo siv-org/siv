@@ -5,7 +5,12 @@ import { InputHTMLAttributes, RefObject, useRef, useState } from 'react'
 import { OnClickButton } from 'src/_shared/Button'
 import { api } from 'src/api-helper'
 
-import { optionalEmail, requiresAdditionalAuthInfo, validateAdditionalAuthInfo } from './linkAuthInfo'
+import {
+  optionalEmail,
+  requiresAdditionalAuthInfo,
+  validateAdditionalAuthInfo,
+  validateAuthNames,
+} from './linkAuthInfo'
 
 export const VoterAuthInfoForm = () => {
   const [emailError, setEmailError] = useState('')
@@ -28,8 +33,8 @@ export const VoterAuthInfoForm = () => {
   return (
     <section>
       <Row>
-        <Item autoFocus label="First Name" setter={setFirstName} />
-        <Item label="Last Name" setter={setLastName} />
+        <Item autoFocus label="First Name" required setter={setFirstName} />
+        <Item label="Last Name" required setter={setLastName} />
       </Row>
 
       <Row>
@@ -95,6 +100,8 @@ export const VoterAuthInfoForm = () => {
         helperText={submissionError}
         onClick={async () => {
           setSubmissionError('')
+          const nameError = validateAuthNames(first_name, last_name)
+          if (nameError) return setSubmissionError(nameError)
 
           // Validate email if present
           if (email && !validateEmail(email) && !optionalEmail.includes(election_id || ''))

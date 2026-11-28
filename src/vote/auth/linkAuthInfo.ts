@@ -46,3 +46,9 @@ export function validateAdditionalAuthInfo(info: unknown): string {
   if (typeof statusNumber !== 'string' || !/^\d{10}$/.test(statusNumber)) return 'Status Number must be 10 digits'
   return ''
 }
+
+export function validateAuthNames(firstName: unknown, lastName: unknown): string {
+  if (typeof firstName !== 'string' || !firstName.trim()) return 'First Name is required'
+  if (typeof lastName !== 'string' || !lastName.trim()) return 'Last Name is required'
+  return ''
+}

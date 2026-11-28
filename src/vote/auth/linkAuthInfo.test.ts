@@ -1,6 +1,12 @@
 import { expect, test } from 'bun:test'
 
-import { extraAuthInfo, optionalEmail, requiresAdditionalAuthInfo, validateAdditionalAuthInfo } from './linkAuthInfo'
+import {
+  extraAuthInfo,
+  optionalEmail,
+  requiresAdditionalAuthInfo,
+  validateAdditionalAuthInfo,
+  validateAuthNames,
+} from './linkAuthInfo'
 
 test('requires additional fields for extra-auth and optional-email elections only', () => {
   for (const id of [...extraAuthInfo, ...optionalEmail]) expect(requiresAdditionalAuthInfo(id)).toBe(true)
@@ -43,4 +49,12 @@ test('rejects missing status numbers, non-digits, and lengths other than ten', (
   ]) {
     expect(validateAdditionalAuthInfo({ birthday: '20000229', statusNumber })).not.toBe('')
   }
+})
+
+test('requires non-blank string first and last names without restricting name characters', () => {
+  for (const name of [undefined, null, '', '   ', '\t\n', 123, {}, []]) {
+    expect(validateAuthNames(name, 'Smith')).toBe('First Name is required')
+    expect(validateAuthNames('Alex', name)).toBe('Last Name is required')
+  }
+  expect(validateAuthNames(' José ', 'O’Neill-Silva')).toBe('')
 })
