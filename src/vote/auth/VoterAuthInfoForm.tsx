@@ -207,6 +207,8 @@ function Item({
       SelectProps={{ native: true }}
       sx={{
         '& .MuiInputLabel-root': { fontSize: 16 },
+        // ponytail: Hide the unused notch instead of animating it closed, avoiding stale border gaps.
+        '& .MuiInputLabel-root:not(.MuiInputLabel-shrink) ~ .MuiOutlinedInput-root legend': { display: 'none' },
         '& .MuiOutlinedInput-root': {
           '&.Mui-focused fieldset': { borderColor: '#002868' },
           '&:hover fieldset': { borderColor: '#94a3b8' },
