@@ -6,7 +6,7 @@ export const extraAuthInfo = [
   '1783637746011',
   '1790369642916',
   '1790369977097',
-  '1795899735841',
+  '1795468592991',
 ]
 export const optionalEmail = [
   '1764273267967',
@@ -16,7 +16,7 @@ export const optionalEmail = [
   '1783637746011',
   '1790369642916',
   '1790369977097',
-  '1795899735841',
+  '1795468592991',
 ]
 
 export const requiresAdditionalAuthInfo = (electionId: string) =>
