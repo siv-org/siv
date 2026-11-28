@@ -19,8 +19,7 @@ export const optionalEmail = [
   '1795468592991',
 ]
 
-export const requiresAdditionalAuthInfo = (electionId: string) =>
-  extraAuthInfo.includes(electionId) || optionalEmail.includes(electionId)
+export const requiresAdditionalAuthInfo = (electionId: string) => extraAuthInfo.includes(electionId)
 
 export function validateAdditionalAuthInfo(info: unknown): string {
   const { birthday, statusNumber } = (info || {}) as { birthday?: unknown; statusNumber?: unknown }

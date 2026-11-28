@@ -8,9 +8,19 @@ import {
   validateAuthNames,
 } from './linkAuthInfo'
 
-test('requires additional fields for extra-auth and optional-email elections only', () => {
-  for (const id of [...extraAuthInfo, ...optionalEmail]) expect(requiresAdditionalAuthInfo(id)).toBe(true)
+test('requires additional fields only for extra-auth elections', () => {
+  for (const id of extraAuthInfo) expect(requiresAdditionalAuthInfo(id)).toBe(true)
   expect(requiresAdditionalAuthInfo('another-election')).toBe(false)
+})
+
+test('optional email alone does not require additional fields', () => {
+  const id = 'optional-email-only'
+  optionalEmail.push(id)
+  try {
+    expect(requiresAdditionalAuthInfo(id)).toBe(false)
+  } finally {
+    optionalEmail.pop()
+  }
 })
 
 test('accepts a real birthday and exactly ten status digits, preserving leading zeroes', () => {
