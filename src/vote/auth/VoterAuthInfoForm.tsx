@@ -49,9 +49,9 @@ export const VoterAuthInfoForm = () => {
 
       {enableAdditionalAuthInfo && (
         <>
-          <fieldset className="mb-4 min-w-0">
-            <legend className="mb-3">Date of Birth (required)</legend>
-            <div className="flex flex-col gap-3 sm:flex-row">
+          <fieldset className="mb-5 min-w-0">
+            <legend className="mb-3 text-sm font-medium text-slate-700">Date of Birth</legend>
+            <div className="grid grid-cols-[1.3fr_0.8fr_1fr] gap-2 sm:gap-3">
               <Item
                 inputProps={{ autoComplete: 'bday-month' }}
                 label="Month"
@@ -94,10 +94,12 @@ export const VoterAuthInfoForm = () => {
       )}
 
       <OnClickButton
-        className="w-full text-xl text-center"
+        background="#002868"
+        className="w-full text-base text-center shadow-sm"
         disabled={(!validateEmail(email) && !optionalEmail.includes(election_id || '')) || !!emailError || submitting}
         error={!!submissionError}
         helperText={submissionError}
+        invertColor
         onClick={async () => {
           setSubmissionError('')
           const nameError = validateAuthNames(first_name, last_name)
@@ -160,7 +162,7 @@ export const VoterAuthInfoForm = () => {
           router.push(`${window.location.origin}/election/${election_id}/vote?auth=link&link_auth=${link_auth}`)
         }}
         ref={submitBtn}
-        style={{ margin: 0, padding: '19px 15px' }}
+        style={{ borderColor: '#002868', borderRadius: 10, margin: 0, padding: '14px 16px' }}
       >
         <>Submit{submitting ? 'ting...' : ''}</>
       </OnClickButton>
@@ -192,8 +194,7 @@ function Item({
   return (
     <TextField
       autoFocus={autoFocus}
-      InputLabelProps={{ shrink: options ? true : undefined, style: { fontSize: 22 } }}
-      InputProps={{ style: { fontSize: 22 } }}
+      InputLabelProps={{ shrink: options ? true : undefined }}
       {...{ inputProps, label, required }}
       error={!!errorString}
       helperText={errorString}
@@ -204,10 +205,21 @@ function Item({
       onKeyDown={(event) => event.key === 'Enter' && onEnter?.current?.click()}
       select={!!options}
       SelectProps={{ native: true }}
-      style={{ flex: 1, fontSize: 20, minWidth: 0 }}
+      sx={{
+        '& .MuiInputLabel-root': { fontSize: 16 },
+        '& .MuiOutlinedInput-root': {
+          '&.Mui-focused fieldset': { borderColor: '#002868' },
+          '&:hover fieldset': { borderColor: '#94a3b8' },
+          '& fieldset': { borderColor: '#cbd5e1' },
+          borderRadius: '10px',
+          fontSize: 16,
+        },
+        flex: 1,
+        minWidth: 0,
+      }}
       variant="outlined"
     >
-      {options && <option value="">Select</option>}
+      {options && <option value="">—</option>}
       {options?.map(({ label, value }) => (
         <option key={value} value={value}>
           {label}
@@ -218,15 +230,5 @@ function Item({
 }
 
 function Row({ children }: { children: React.ReactNode }) {
-  const childrenLength = Array.isArray(children) ? children.length : 0
-
-  return (
-    <div
-      className={`flex flex-col mb-4 space-y-4 sm:flex-row sm:space-y-0 sm:space-x-3 mx-auto ${
-        childrenLength > 1 ? '' : 'sm:max-w-md'
-      }`}
-    >
-      {children}
-    </div>
-  )
+  return <div className="mb-5 flex flex-col gap-3 sm:flex-row">{children}</div>
 }

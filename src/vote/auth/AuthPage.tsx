@@ -18,17 +18,15 @@ export const AuthPage = () => {
   return (
     <>
       <Head title="Election Auth" />
-      <main className="max-w-[750px] w-full mx-auto p-4 flex flex-col min-h-screen justify-between">
-        <section>
-          <h1 className="mt-8 text-3xl font-bold">Voter Authentication</h1>
-          <div className="text-sm opacity-50">for One-Person, One-Vote</div>
+      <main className="max-w-[620px] w-full mx-auto px-6 py-6 flex flex-col min-h-dvh">
+        <section className="flex flex-1 flex-col justify-center py-6">
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Voter Authentication</h1>
 
-          <div className="mt-6 mb-6 text-lg">
-            <p className="mb-3 italic opacity-60">Your vote is now pending.</p>
+          <div className="my-6 text-base text-slate-700">
             <p>
-              <UserOutlined className="mr-0.5" /> Please provide your identifying information.
+              <UserOutlined className="mr-1" /> Please provide your identifying information.
             </p>
-            <p className="text-sm opacity-50">Your vote selections remain private.</p>
+            <p className="mt-1 text-sm text-slate-500">Your vote selections remain private.</p>
           </div>
 
           <VoterAuthInfoForm />
