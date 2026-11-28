@@ -20,7 +20,7 @@ export const AuthPage = () => {
       <Head title="Election Auth" />
       <main className="max-w-[620px] w-full mx-auto px-6 py-6 flex flex-col min-h-dvh">
         <section className="flex flex-1 flex-col justify-center py-6">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Voter Authentication</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">One last step for your vote to count</h1>
 
           <div className="my-6 text-base text-slate-700">
             <p>
