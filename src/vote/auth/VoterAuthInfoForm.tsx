@@ -94,12 +94,10 @@ export const VoterAuthInfoForm = () => {
       )}
 
       <OnClickButton
-        background="#002868"
-        className="w-full text-base text-center shadow-sm"
+        className="w-full bg-[#002868] !text-white text-base text-center shadow-sm hover:brightness-110"
         disabled={(!validateEmail(email) && !optionalEmail.includes(election_id || '')) || !!emailError || submitting}
         error={!!submissionError}
         helperText={submissionError}
-        invertColor
         onClick={async () => {
           setSubmissionError('')
           const nameError = validateAuthNames(first_name, last_name)
