@@ -20,12 +20,20 @@ export const AuthPage = () => {
       <Head title="Election Auth" />
       <main className="max-w-[620px] w-full mx-auto px-6 py-6 flex flex-col min-h-dvh">
         <section className="flex flex-1 flex-col justify-center py-6">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900">One last step for your vote to count</h1>
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+            <div
+              aria-hidden="true"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xl text-blue-900"
+            >
+              <UserOutlined />
+            </div>
+            <h1 className="min-w-0 text-[clamp(1rem,5vw,1.875rem)] font-semibold leading-tight tracking-tight text-slate-900 sm:text-3xl">
+              One last step for your vote to count
+            </h1>
+          </div>
 
           <div className="my-6 text-base text-slate-700">
-            <p>
-              <UserOutlined className="mr-1" /> Please provide your identifying information.
-            </p>
+            <p>Please provide your identifying information.</p>
             <p className="mt-1 text-sm text-slate-500">Your vote selections remain private.</p>
           </div>
 
