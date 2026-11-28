@@ -6,8 +6,8 @@ export const Footer = () => {
   if (demo === '1' && typeof election_id === 'string' && sharedDemoMethod(election_id)) return null
 
   return (
-    <p className="text-[11px] font-bold my-12 text-center">
-      This vote is powered by{' '}
+    <p className="m-0 pt-6 text-center font-sans text-xs tracking-normal text-slate-500">
+      Vote powered by{' '}
       <a className="text-blue-600 hover:underline" href="https://siv.org" rel="noreferrer" target="_blank">
         SIV.org
       </a>

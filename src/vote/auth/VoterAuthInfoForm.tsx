@@ -1,28 +1,16 @@
 import { TextField } from '@mui/material'
 import { validate as validateEmail } from 'email-validator'
 import { useRouter } from 'next/router'
-import { RefObject, useEffect, useRef, useState } from 'react'
+import { InputHTMLAttributes, RefObject, useRef, useState } from 'react'
 import { OnClickButton } from 'src/_shared/Button'
 import { api } from 'src/api-helper'
 
-const extraAuthInfo = [
-  '1764273267967',
-  '1764288582801',
-  '1778654905486',
-  '1778786340160',
-  '1783637746011',
-  '1790369642916',
-  '1790369977097',
-]
-export const optionalEmail = [
-  '1764273267967',
-  '1764288582801',
-  '1778654905486',
-  '1778786340160',
-  '1783637746011',
-  '1790369642916',
-  '1790369977097',
-]
+import {
+  optionalEmail,
+  requiresAdditionalAuthInfo,
+  validateAdditionalAuthInfo,
+  validateAuthNames,
+} from './linkAuthInfo'
 
 export const VoterAuthInfoForm = () => {
   const [emailError, setEmailError] = useState('')
@@ -30,27 +18,23 @@ export const VoterAuthInfoForm = () => {
   const [first_name, setFirstName] = useState('')
   const [last_name, setLastName] = useState('')
   const [email, setEmail] = useState('')
-  const [birthday, setBirthday] = useState('')
+  const [birthMonth, setBirthMonth] = useState('')
+  const [birthDay, setBirthDay] = useState('')
+  const [birthYear, setBirthYear] = useState('')
   const [statusNumber, setStatusNumber] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const submitBtn = useRef<HTMLAnchorElement>(null)
   const router = useRouter()
   const { election_id, link: link_auth } = router.query as { election_id?: string; link?: string }
 
-  // Turn on additional auth info
-  const enableBirthday = extraAuthInfo.includes(election_id || '')
-  const enableStatusNumber = extraAuthInfo.includes(election_id || '')
-  const enableAdditionalAuthInfo = enableBirthday || enableStatusNumber
-
-  useEffect(() => {
-    if (submissionError) setSubmitting(false)
-  }, [submissionError])
+  const enableAdditionalAuthInfo = requiresAdditionalAuthInfo(election_id || '')
+  const currentYear = new Date().getFullYear()
 
   return (
     <section>
       <Row>
-        <Item autoFocus label="First Name" setter={setFirstName} />
-        <Item label="Last Name" setter={setLastName} />
+        <Item autoFocus label="First Name" required setter={setFirstName} />
+        <Item label="Last Name" required setter={setLastName} />
       </Row>
 
       <Row>
@@ -64,46 +48,84 @@ export const VoterAuthInfoForm = () => {
       </Row>
 
       {enableAdditionalAuthInfo && (
-        <Row>
-          {enableBirthday && <Item label="Date of Birth (YYYYMMDD)" setter={setBirthday} />}
-          {enableStatusNumber && <Item label="10-digit Status Number" setter={setStatusNumber} />}
-        </Row>
+        <>
+          <fieldset className="mb-5 min-w-0">
+            <legend className="mb-3 text-sm font-medium text-slate-700">Date of Birth</legend>
+            <div className="grid grid-cols-[1.3fr_0.8fr_1fr] gap-2 sm:gap-3">
+              <Item
+                inputProps={{ autoComplete: 'bday-month' }}
+                label="Month"
+                options={Array.from({ length: 12 }, (_, i) => ({
+                  label: `${i + 1} - ${new Date(2000, i, 1).toLocaleString('en', { month: 'short' })}`,
+                  value: i + 1,
+                }))}
+                required
+                setter={setBirthMonth}
+              />
+              <Item
+                inputProps={{ autoComplete: 'bday-day' }}
+                label="Day"
+                options={Array.from({ length: 31 }, (_, i) => ({ label: i + 1, value: i + 1 }))}
+                required
+                setter={setBirthDay}
+              />
+              <Item
+                inputProps={{ autoComplete: 'bday-year' }}
+                label="Year"
+                // ponytail: Birth years go back to 1900; extend the range if earlier dates are needed.
+                options={Array.from({ length: currentYear - 1899 }, (_, i) => ({
+                  label: currentYear - i,
+                  value: currentYear - i,
+                }))}
+                required
+                setter={setBirthYear}
+              />
+            </div>
+          </fieldset>
+          <Row>
+            <Item
+              inputProps={{ inputMode: 'numeric', maxLength: 10 }}
+              label="10-digit Status Number"
+              required
+              setter={setStatusNumber}
+            />
+          </Row>
+        </>
       )}
 
       <OnClickButton
-        className="w-full text-xl text-center"
+        className="w-full bg-[#002868] !text-white text-base text-center shadow-sm hover:brightness-110"
         disabled={(!validateEmail(email) && !optionalEmail.includes(election_id || '')) || !!emailError || submitting}
         error={!!submissionError}
         helperText={submissionError}
         onClick={async () => {
           setSubmissionError('')
+          const nameError = validateAuthNames(first_name, last_name)
+          if (nameError) return setSubmissionError(nameError)
 
           // Validate email if present
           if (email && !validateEmail(email) && !optionalEmail.includes(election_id || ''))
             return setEmailError('Invalid email address')
 
-          // Submit details to server
-          setSubmitting(true)
+          const additionalAuthInfo = {
+            birthday:
+              birthYear && birthMonth && birthDay
+                ? `${birthYear}${birthMonth.padStart(2, '0')}${birthDay.padStart(2, '0')}`
+                : '',
+            statusNumber,
+          }
+          if (enableAdditionalAuthInfo) {
+            const error = validateAdditionalAuthInfo(additionalAuthInfo)
+            if (error) return setSubmissionError(error)
+          }
 
-          // We may customize the payload if additionalAuthInfo is enabled
-          const payload: Record<string, Record<string, string> | string | undefined> = {
+          setSubmitting(true)
+          const payload = {
             email,
             first_name,
             last_name,
             link_auth,
-          }
-          if (enableAdditionalAuthInfo) {
-            const additionalAuthInfo: Record<string, string> = {}
-            if (enableBirthday) {
-              if (!birthday) return setSubmissionError('Date of Birth is required')
-              additionalAuthInfo.birthday = birthday
-            }
-            if (enableStatusNumber) {
-              if (!statusNumber) return setSubmissionError('Status Number is required')
-              if (!/^\d{10}$/.test(statusNumber)) return setSubmissionError('Status Number must be 10 digits')
-              additionalAuthInfo.statusNumber = statusNumber
-            }
-            payload.additionalAuthInfo = additionalAuthInfo
+            ...(enableAdditionalAuthInfo ? { additionalAuthInfo } : {}),
           }
 
           const response = await api(`election/${election_id}/submit-link-auth-info`, payload)
@@ -138,7 +160,7 @@ export const VoterAuthInfoForm = () => {
           router.push(`${window.location.origin}/election/${election_id}/vote?auth=link&link_auth=${link_auth}`)
         }}
         ref={submitBtn}
-        style={{ margin: 0, padding: '19px 15px' }}
+        style={{ borderColor: '#002868', borderRadius: 10, margin: 0, padding: '14px 16px' }}
       >
         <>Submit{submitting ? 'ting...' : ''}</>
       </OnClickButton>
@@ -150,23 +172,28 @@ function Item({
   autoFocus,
   errorSetter,
   errorString,
+  inputProps,
   label,
   onEnter,
+  options,
+  required,
   setter,
 }: {
   autoFocus?: boolean
   errorSetter?: (v: string) => void
   errorString?: string
+  inputProps?: InputHTMLAttributes<HTMLInputElement>
   label: string
   onEnter?: RefObject<HTMLAnchorElement>
+  options?: { label: number | string; value: number }[]
+  required?: boolean
   setter: (v: string) => void
 }) {
   return (
     <TextField
       autoFocus={autoFocus}
-      InputLabelProps={{ style: { fontSize: 22 } }}
-      InputProps={{ style: { fontSize: 22 } }}
-      {...{ label }}
+      InputLabelProps={{ shrink: options ? true : undefined }}
+      {...{ inputProps, label, required }}
       error={!!errorString}
       helperText={errorString}
       onChange={(event) => {
@@ -174,22 +201,34 @@ function Item({
         setter(event.target.value)
       }}
       onKeyDown={(event) => event.key === 'Enter' && onEnter?.current?.click()}
-      style={{ flex: 1, fontSize: 20 }}
+      select={!!options}
+      SelectProps={{ native: true }}
+      sx={{
+        '& .MuiInputLabel-root': { fontSize: 16 },
+        // ponytail: Hide the unused notch instead of animating it closed, avoiding stale border gaps.
+        '& .MuiInputLabel-root:not(.MuiInputLabel-shrink) ~ .MuiOutlinedInput-root legend': { display: 'none' },
+        '& .MuiOutlinedInput-root': {
+          '&.Mui-focused fieldset': { borderColor: '#002868' },
+          '&:hover fieldset': { borderColor: '#94a3b8' },
+          '& fieldset': { borderColor: '#cbd5e1' },
+          borderRadius: '10px',
+          fontSize: 16,
+        },
+        flex: 1,
+        minWidth: 0,
+      }}
       variant="outlined"
-    />
+    >
+      {options && <option value="">—</option>}
+      {options?.map(({ label, value }) => (
+        <option key={value} value={value}>
+          {label}
+        </option>
+      ))}
+    </TextField>
   )
 }
 
 function Row({ children }: { children: React.ReactNode }) {
-  const childrenLength = Array.isArray(children) ? children.length : 0
-
-  return (
-    <div
-      className={`flex flex-col mb-4 space-y-4 sm:flex-row sm:space-y-0 sm:space-x-3 mx-auto ${
-        childrenLength > 1 ? '' : 'sm:max-w-md'
-      }`}
-    >
-      {children}
-    </div>
-  )
+  return <div className="mb-5 flex flex-col gap-3 sm:flex-row">{children}</div>
 }
