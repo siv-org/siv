@@ -1,0 +1,46 @@
+import { expect, test } from 'bun:test'
+
+import { extraAuthInfo, optionalEmail, requiresAdditionalAuthInfo, validateAdditionalAuthInfo } from './linkAuthInfo'
+
+test('requires additional fields for extra-auth and optional-email elections only', () => {
+  for (const id of [...extraAuthInfo, ...optionalEmail]) expect(requiresAdditionalAuthInfo(id)).toBe(true)
+  expect(requiresAdditionalAuthInfo('another-election')).toBe(false)
+})
+
+test('accepts a real birthday and exactly ten status digits, preserving leading zeroes', () => {
+  expect(validateAdditionalAuthInfo({ birthday: '20000229', statusNumber: '0123456789' })).toBe('')
+})
+
+test('rejects missing, malformed, impossible, and future birthdays', () => {
+  for (const birthday of [
+    undefined,
+    '',
+    20000229,
+    '2000-02-29',
+    '20010229',
+    '19000229',
+    '20000431',
+    '20001301',
+    '20000100',
+    '00000101',
+    '99991231',
+  ]) {
+    expect(validateAdditionalAuthInfo({ birthday, statusNumber: '0123456789' })).not.toBe('')
+  }
+  expect(validateAdditionalAuthInfo(undefined)).toBe('Date of Birth is required')
+})
+
+test('rejects missing status numbers, non-digits, and lengths other than ten', () => {
+  for (const statusNumber of [
+    undefined,
+    '',
+    1234567890,
+    '123456789',
+    '12345678901',
+    '12345abcde',
+    ' 123456789',
+    '１２３４５６７８９０',
+  ]) {
+    expect(validateAdditionalAuthInfo({ birthday: '20000229', statusNumber })).not.toBe('')
+  }
+})

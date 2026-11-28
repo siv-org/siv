@@ -6,13 +6,18 @@ import { firestore } from 'firebase-admin'
 import { NextApiRequest, NextApiResponse } from 'next'
 import { escapeHtml } from 'src/_shared/escapeHtml'
 import { safeOrigin } from 'src/_shared/safeOrigin'
-import { optionalEmail } from 'src/vote/auth/VoterAuthInfoForm'
+import { optionalEmail, requiresAdditionalAuthInfo, validateAdditionalAuthInfo } from 'src/vote/auth/linkAuthInfo'
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
   // Voter submits their registration information
   const { election_id } = req.query as { election_id: string }
   const { additionalAuthInfo, email, first_name, last_name, link_auth } = req.body
   const hasAdditionalAuthInfo = additionalAuthInfo && Object.keys(additionalAuthInfo).length > 0
+
+  if (requiresAdditionalAuthInfo(election_id)) {
+    const error = validateAdditionalAuthInfo(additionalAuthInfo)
+    if (error) return res.status(422).json({ error })
+  }
 
   // Begin preloading db data
   const electionDoc = firebase.firestore().collection('elections').doc(election_id)
