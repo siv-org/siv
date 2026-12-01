@@ -3,7 +3,7 @@ import { validate } from 'email-validator'
 import { NextApiRequest, NextApiResponse } from 'next'
 import { safeOrigin } from 'src/_shared/safeOrigin'
 
-import { firebase, sendEmail } from '../../../_services'
+import { firebase, pushover, sendEmail } from '../../../_services'
 import { checkJwtOwnsElection } from '../../../validate-admin-jwt'
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
@@ -87,8 +87,16 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       { concurrency: 10 },
     )
   } catch (error) {
+    // Note: Server timeouts still can't reach this error handling, since the process is killed.
+    // With 300s maxDuration, expected to timeout a bit below 3000 voters.
+
     const message = error instanceof Error ? error.message : String(error)
-    return res.status(400).json({ error: message, remaining: voters.length - sent, sent })
+    const remaining = voters.length - sent
+    await pushover(
+      'notify-unlocked failed',
+      `${election_title || election_id}\n[${election_id}] sent ${sent}, remaining ${remaining}\n${message}`,
+    )
+    return res.status(400).json({ error: message, remaining, sent })
   }
 
   // Store num notified on electionDoc
