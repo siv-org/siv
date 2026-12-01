@@ -71,6 +71,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
           from: election_manager,
           recipient: email,
           subject: 'Election Results Posted',
+          tag: `notify-unlocked-${election_id}`,
           text: `<h2 style="margin: 0">Election Results Posted</h2>
           ${voters.length} vote${voters.length !== 1 ? 's' : ''} for "${election_title}" ha${
             voters.length !== 1 ? 've' : 's'
