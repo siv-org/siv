@@ -63,11 +63,12 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   })
 
   // Notify each voter
-  await bluebird
-    .map(
+  let sent = 0
+  try {
+    await bluebird.map(
       voters,
       async (email: string) => {
-        return sendEmail({
+        await sendEmail({
           from: election_manager,
           recipient: email,
           subject: 'Election Results Posted',
@@ -77,19 +78,21 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
             voters.length !== 1 ? 've' : 's'
           } been unlocked: ${origin}/election/${election_id}
           `,
-        }).then(() => {
-          // Wait a second after sending to not overload Mailgun
-          return new Promise((res) => setTimeout(res, 1000))
         })
+        sent++
+
+        // Wait a second after sending to not overload Mailgun
+        await new Promise((r) => setTimeout(r, 1000))
       },
       { concurrency: 10 },
     )
-    .catch((error) => {
-      throw res.status(400).json({ error })
-    })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return res.status(400).json({ error: message, remaining: voters.length - sent, sent })
+  }
 
   // Store num notified on electionDoc
   await election.update({ notified_unlocked: voters.length })
 
-  return res.status(200).send(`Sending notification email to ${voters.length} voters`)
+  return res.status(200).json({ remaining: 0, sent: voters.length })
 }

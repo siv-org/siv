@@ -76,11 +76,20 @@ function NotifyVotersUnlocked({
 
         const response = await api(`election/${election_id}/admin/notify-unlocked`)
         revalidate(election_id)
-        if (response.status !== 200) setError(response.statusText || 'Unknown error')
 
-        setTimeout(async () => {
-          setLoading(false)
-        }, 500)
+        // Error handling
+        if (response.status !== 200) {
+          // Time outs don't include detailed info
+          if (response.status === 504) setError('Timed out — some emails may have been sent.')
+          else {
+            // Other errors include sent/remaining counts
+            const body = await response.json().catch(() => null)
+            const detail = body?.sent != null ? ` (sent ${body.sent}, remaining ${body.remaining})` : ''
+            setError((body?.error || response.statusText || 'Unknown error') + detail)
+          }
+        }
+
+        setTimeout(() => setLoading(false), 500)
       }}
     >
       Notify voters? {notified_unlocked ? <b className="font-light">(Sent to {notified_unlocked})</b> : ''}
