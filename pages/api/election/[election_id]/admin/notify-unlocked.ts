@@ -46,27 +46,34 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     return { ...acc, [data.auth]: [true, data.esignature] }
   }, {})
 
-  // Build voters objects
-  const voters: string[] = []
+  // Eligible = voted with valid email; skip anyone already notified
+  const toNotify: string[] = []
+  let totalVoted = 0
+  let alreadyNotified = 0
   ;(await loadVoters).docs.forEach((doc) => {
-    const { auth_token, email, invalidated_at } = { ...doc.data() } as {
+    const { auth_token, email, invalidated_at, notified_unlocked_at } = { ...doc.data() } as {
       auth_token: string
       email: string
       invalidated_at?: Date
+      notified_unlocked_at?: unknown
     }
 
     if (!validate(email)) return
     if (invalidated_at) return
     if (!votesByAuth[auth_token]) return
 
-    voters.push(email)
+    totalVoted++
+
+    if (notified_unlocked_at) return alreadyNotified++
+
+    toNotify.push(email)
   })
 
-  // Notify each voter
+  // Notify each remaining voter
   let sent = 0
   try {
     await bluebird.map(
-      voters,
+      toNotify,
       async (email: string) => {
         await sendEmail({
           from: election_manager,
@@ -74,11 +81,12 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
           subject: 'Election Results Posted',
           tag: `notify-unlocked-${election_id}`,
           text: `<h2 style="margin: 0">Election Results Posted</h2>
-          ${voters.length} vote${voters.length !== 1 ? 's' : ''} for "${election_title}" ha${
-            voters.length !== 1 ? 've' : 's'
+          ${totalVoted} vote${totalVoted !== 1 ? 's' : ''} for "${election_title}" ha${
+            totalVoted !== 1 ? 've' : 's'
           } been unlocked: ${origin}/election/${election_id}
           `,
         })
+        await election.collection('voters').doc(email).update({ notified_unlocked_at: new Date() })
         sent++
 
         // Wait a second after sending to not overload Mailgun
@@ -91,7 +99,9 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     // With 300s maxDuration, expected to timeout a bit below 3000 voters.
 
     const message = error instanceof Error ? error.message : String(error)
-    const remaining = voters.length - sent
+    const notified = alreadyNotified + sent
+    const remaining = totalVoted - notified
+    await election.update({ notified_unlocked: notified })
     await pushover(
       'notify-unlocked failed',
       `${election_title || election_id}\n[${election_id}] sent ${sent}, remaining ${remaining}\n${message}`,
@@ -100,7 +110,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   // Store num notified on electionDoc
-  await election.update({ notified_unlocked: voters.length })
+  await election.update({ notified_unlocked: totalVoted })
 
-  return res.status(200).json({ remaining: 0, sent: voters.length })
+  return res.status(200).json({ remaining: 0, sent })
 }
