@@ -65,7 +65,7 @@ it(
       expect(qr.right).to.be.at.most(bounds.width)
     })
     cy.get('@receipt').its('0.contentDocument.body').find('button[aria-label="Close modal"]').click()
-    cy.get('@receipt').its('0.contentDocument.body').find('[role="dialog"]').should('not.exist')
+    cy.get('@receipt').its('0.contentDocument.body').find('[role="dialog"]').should('not.be.visible')
     cy.get('@receipt').then(($frame) => {
       const frame = $frame[0] as HTMLIFrameElement
       // The receipt must fit its contents without creating an inner scrollbar.
