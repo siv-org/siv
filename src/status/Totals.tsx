@@ -1,4 +1,5 @@
 import { keyBy } from 'lodash-es'
+import { Linkify } from 'src/vote/Linkify'
 import TimeAgo from 'timeago-react'
 
 import { IRVTallies } from './IRVTallies'
@@ -32,7 +33,9 @@ export const Totals = (): JSX.Element => {
         </div>
         {ballot_design.map(({ id = 'vote', options, title, type }) => (
           <div key={id}>
-            <h4>{title}</h4>
+            <h4>
+              <Linkify>{title}</Linkify>
+            </h4>
 
             {type === 'ranked-choice-irv' ? (
               <IRVTallies {...{ ballot_design, id, results: irv[id] }} />

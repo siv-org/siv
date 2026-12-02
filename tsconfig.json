@@ -12,6 +12,7 @@
         "./src/*"
       ]
     },
+    "types": ["bun", "node", "react", "react-dom"],
     "target": "es2016",
     "lib": [
       "dom",
