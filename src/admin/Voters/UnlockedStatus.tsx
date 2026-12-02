@@ -3,13 +3,12 @@ import { useState } from 'react'
 import { api } from 'src/api-helper'
 import { useDecryptedVotes } from 'src/status/use-decrypted-votes'
 
-import { useUser } from '../auth'
 import { Spinner } from '../Spinner'
 import { revalidate, useStored } from '../useStored'
 import { useIsUnlockBlocked } from './use-is-unlock-blocked'
 
 export const UnlockedStatus = () => {
-  const { election_id, election_title, notified_unlocked, valid_voters } = useStored()
+  const { election_id, notified_unlocked, valid_voters } = useStored()
   const num_voted = valid_voters?.filter((v) => v.has_voted).length || 0
   const unlocked_votes = useDecryptedVotes()
   const isUnlockBlocked = useIsUnlockBlocked()
@@ -36,7 +35,7 @@ export const UnlockedStatus = () => {
           <Link className="font-medium text-blue-800 cursor-pointer" href={`/election/${election_id}`} target="_blank">
             unlocked {unlocked_votes.length}
           </Link>{' '}
-          votes. <NotifyVotersUnlocked {...{ election_id, election_title, notified_unlocked, unlocked_votes }} />
+          votes. <NotifyVotersUnlocked {...{ election_id, notified_unlocked, unlocked_votes }} />
         </p>
       ) : (
         <p>
@@ -54,16 +53,13 @@ export const UnlockedStatus = () => {
 
 function NotifyVotersUnlocked({
   election_id,
-  election_title,
   notified_unlocked,
   unlocked_votes,
 }: {
   election_id: string
-  election_title?: string
   notified_unlocked?: number
   unlocked_votes: unknown[]
 }) {
-  const { user } = useUser()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -83,16 +79,9 @@ function NotifyVotersUnlocked({
 
         // Error handling
         if (response.status !== 200) {
-          // Time outs don't include detailed info; process is killed so server can't Pushover
-          if (response.status === 504) {
-            setError('Timed out — some emails may have been sent.')
-
-            // Notify super-admin
-            api('/pushover', {
-              message: `Election title: ${election_title}\nElection ID: ${election_id}\nUser: ${user?.email}`,
-              title: `notify-unlocked timeout`,
-            })
-          } else {
+          // Time outs don't include detailed info
+          if (response.status === 504) setError('Timed out — some emails may have been sent.')
+          else {
             // Other errors include sent/remaining counts
             const body = await response.json().catch(() => null)
             const detail = body?.sent != null ? ` (sent ${body.sent}, remaining ${body.remaining})` : ''
