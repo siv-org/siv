@@ -11,16 +11,22 @@ export function DemoEmbedBridge({ election_id, submitted }: { election_id: strin
     const post = (message: Record<string, unknown>) =>
       window.parent.postMessage({ channel: 'siv-backend-demo', election_id, ...message }, window.location.origin)
 
+    // Tell the parent that a vote was submitted
+    if (submitted) post({ type: 'submitted' })
+
     // Tell the parent window the embedded's resized height
     const main = document.querySelector('main')
     if (!main) return
-    const resize = () => post({ height: Math.ceil(main.getBoundingClientRect().height) + 16, type: 'resize' })
+    // Measure children, not main's min-height:100vh box — that box tracks the iframe and feeds back.
+    // Clearing minHeight breaks Safari (under-reports height and the short iframe sticks).
+    const resize = () => {
+      const { paddingBottom, paddingTop } = getComputedStyle(main)
+      const content = [...main.children].reduce((sum, child) => sum + (child as HTMLElement).offsetHeight, 0)
+      post({ height: Math.ceil(content + parseFloat(paddingTop) + parseFloat(paddingBottom)) + 16, type: 'resize' })
+    }
     const observer = new ResizeObserver(resize)
-    observer.observe(main)
+    for (const child of main.children) observer.observe(child)
     resize()
-
-    // Tell the parent that a vote was submitted
-    if (submitted) post({ type: 'submitted' })
 
     // Clean up
     return () => observer.disconnect()
