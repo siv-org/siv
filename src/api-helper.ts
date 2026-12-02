@@ -1,3 +1,5 @@
+import { getCachedAdmin } from './_shared/getCachedAdmin'
+
 /** Fetch `/api/${route}`. Optional json `body` */
 export const api = (route: string, body?: Record<string, unknown>) =>
   fetch(`/api/${route}`, {
@@ -12,8 +14,10 @@ export const api = (route: string, body?: Record<string, unknown>) =>
     // Skip if the route itself is a pushover route, to avoid infinite recursion.
     if (route.replace(/^\//, '') === 'pushover') return res
 
+    const admin = getCachedAdmin()
     api('pushover', {
       message: [
+        admin?.email ? `admin: ${admin.name ? `${admin.name} ` : ''}<${admin.email}>` : null,
         `route: ${route}`,
         `page: ${typeof window !== 'undefined' ? window.location.href : ''}`,
         body != null ? `body: ${JSON.stringify(body)}` : null,
