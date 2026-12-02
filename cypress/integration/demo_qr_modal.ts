@@ -76,7 +76,7 @@ it(
     cy.get('@receipt').then(($frame) => {
       const height = $frame[0].getBoundingClientRect().height
       expect(height).to.be.lessThan(2_000)
-      // Give ResizeObserver multiple frames to expose a height-feedback loop.
+      // Give the embed resize loop a moment to expose a height-feedback loop.
       cy.wait(500)
       cy.get('@receipt').should(($sameFrame) => {
         expect($sameFrame[0].getBoundingClientRect().height).to.equal(height)
