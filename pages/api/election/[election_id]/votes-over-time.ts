@@ -47,8 +47,8 @@ Public projection of turnout over time.
 Privacy: only hour buckets leave this endpoint — not exact created_at times.
 
 Reads votes-cached pages (same pack as /cache-accepted). Legacy packs without
-created_at are reset once; packing itself stays in /cache-accepted (we hit it to
-rebuild rather than duplicating the packer here).
+created_at are reset once; packing itself stays in /cache-accepted. 
+We hit it to rebuild & refresh the cache rather than duplicating the packer here.
 */
 export default async (req: NextApiRequest, res: NextApiResponse) => {
   const { election_id } = req.query
@@ -64,11 +64,13 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   // Caches built before Nov '26 didn't have timestamps, need re-packing
   const isPackMissingTimestamps = packed.length > 0 && packed.some((v) => typeof v.created_at !== 'number')
 
-  // Or if no one has asked for the cache before, it might not have been packed yet
+  // Refresh via /cache-accepted when the pack is short of what election counters say we should have
   const num_votes = (election.data()?.num_votes as number | undefined) ?? 0
-  const neverPacked = packed.length === 0 && num_votes > 0
+  const num_invalidated = (election.data()?.num_invalidated_votes as number | undefined) ?? 0
+  const num_expected = Math.max(0, num_votes - num_invalidated)
+  const packBehind = packed.length < num_expected
 
-  if (isPackMissingTimestamps || neverPacked) {
+  if (isPackMissingTimestamps || packBehind) {
     if (isPackMissingTimestamps) await resetVotesCache(electionDoc)
 
     // Let /cache-accepted build us a fresh cache
@@ -79,7 +81,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   }
 
   // If still empty after pack attempt: live query so the chart still works + pushover alert
-  if (accepted.length + pending.length === 0 && num_votes > 0) {
+  if (accepted.length + pending.length === 0 && num_expected > 0) {
     await pushover(
       '/votes-over-time: live query fallback',
       `[${election_id}] cache empty after pack attempt; num_votes=${num_votes}`,
