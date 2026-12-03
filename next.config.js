@@ -17,6 +17,8 @@ const nextConfig = withMDX({
       { destination: '/browser-storage', permanent: true, source: '/show-browser-storage' },
       { destination: '/browser-storage', permanent: true, source: '/view-browser-storage' },
       { destination: 'https://11chooses.siv.org/plan', permanent: true, source: '/e26' },
+      { destination: '/election/:election_id', permanent: false, source: '/e/:election_id' },
+      { destination: '/election/:election_id/:path*', permanent: false, source: '/e/:election_id/:path*' },
     ]
   },
   transpilePackages: ['lodash-es'],
