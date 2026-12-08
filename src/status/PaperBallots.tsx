@@ -11,7 +11,7 @@ export const PaperBallots = () => {
 
   return (
     <div
-      className="mt-8 bg-white p-4 rounded-lg shadow-[0_2px_2px_hsla(0,0%,50%,0.333),0_4px_4px_hsla(0,0%,50%,0.333),0_6px_6px_hsla(0,0%,50%,0.333)]"
+      className="bg-white p-4 rounded-lg shadow-[0_2px_2px_hsla(0,0%,50%,0.333),0_4px_4px_hsla(0,0%,50%,0.333),0_6px_6px_hsla(0,0%,50%,0.333)]"
       id="paper-ballots"
     >
       <h2>Paper Ballots</h2>

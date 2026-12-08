@@ -73,9 +73,11 @@ export const ElectionStatusPage = ({
           {/* Optionally hide vote tallies with ?hide_tallies=1 url param */}
           {!hide_tallies && <Totals />}
           <br />
-          <DecryptedVotes />
-          <PaperBallots />
-          <WhosVoted />
+          <div className="flex flex-col gap-8">
+            <DecryptedVotes />
+            <PaperBallots />
+            <WhosVoted />
+          </div>
           <br />
 
           {!hideEncryptedVotes.includes(election_id) && (
