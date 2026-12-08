@@ -7,7 +7,7 @@ export const Instructions = ({ election_id, state }: { election_id: string; stat
     {state.custom_invitation_text && (
       <>
         {!hideElectionCreatedByLine.includes(election_id) && (
-          <h3 className="font-semibold">Election created by {state.election_manager?.trim()}:</h3>
+          <h3 className="font-semibold">Vote created by {state.election_manager?.trim()}:</h3>
         )}
 
         <div className="p-4 mb-6 rounded-r-lg border-0 border-l-4 border-blue-100 border-solid shadow-sm bg-blue-50/20">
