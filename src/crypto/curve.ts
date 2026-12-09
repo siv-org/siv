@@ -11,10 +11,12 @@ export const mod = (a: bigint, b = CURVE_ORDER) => modular.mod(a, b)
 export const invert = (a: bigint, b = CURVE_ORDER) => modular.invert(a, b)
 export const G = Point.BASE
 
-/** We have 32 bytes to start,
+export const POINT_BYTES = 32 // Bytes in a Curve point
+
+/** We have POINT_BYTES bytes to start,
 minus the first one for storing length,
 minus one more for min random entropy needed to find a valid point. */
-export const maxLength = 32 - 2
+export const maxLength = POINT_BYTES - 2
 
 /** Embed binary data into a valid Ristretto255 point */
 function embed(data: Uint8Array): Point {
@@ -24,7 +26,7 @@ function embed(data: Uint8Array): Point {
   const maxAttempts = 1000
   for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
     // Fill w/ random bytes
-    const bytes = new Uint8Array(randomBytes(32))
+    const bytes = new Uint8Array(randomBytes(POINT_BYTES))
 
     // Store the data's length in the first byte
     // BUT Ristretto needs the first bit to always be off
