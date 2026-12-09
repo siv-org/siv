@@ -1,12 +1,13 @@
-import { CURVE, RistrettoPoint as Point, utils } from '@noble/ed25519'
+import * as modular from '@noble/curves/abstract/modular.js'
+import { CURVE, RistrettoPoint as Point } from '@noble/ed25519'
 import { randomBytes } from 'crypto'
 
 import { pick_random_bigint } from './pick-random-bigint'
 
 export { CURVE, RistrettoPoint as Point } from '@noble/ed25519'
 
-export const mod = (a: bigint, b = CURVE.l) => utils.mod(a, b)
-export const invert = (a: bigint, b = CURVE.l) => utils.invert(a, b)
+export const mod = (a: bigint, b = CURVE.l) => modular.mod(a, b)
+export const invert = (a: bigint, b = CURVE.l) => modular.invert(a, b)
 export const G = Point.BASE
 
 /** We have 32 bytes to start,
