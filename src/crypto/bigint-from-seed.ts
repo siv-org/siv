@@ -8,7 +8,7 @@ export async function bigint_from_seed(seed: string, max = CURVE_ORDER): Promise
   It uses rejection sampling to avoid mod-bias.
 
   @param seed - Any string input to bind the randomness to context (e.g., 'proof_type,input1,input2')
-  @param max - The upper bound (exclusive) for the output bigint. Defaults to the Ed25519 curve order.
+  @param max - The upper bound (exclusive) for the output bigint. Defaults to our elliptic curve order.
   @returns A bigint uniformly sampled in [0, max) */
 
   const maxBits = max.toString(2).length
