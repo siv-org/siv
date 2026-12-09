@@ -18,7 +18,7 @@ test('Deterministically generate a pseudorandom integer less than `max`, from a 
   })
 })
 
-test("RPs implicitly cast .toHex() when .join()'d", () => {
+test("Points implicitly cast .toHex() when .join()'d", () => {
   // If this breaks, Fiat-Shamir PRNGs could lose soundness, letting in invalid proofs.
   // So we explicitly test for it, to protect against future library updates or similar.
   const point = G.multiply(BigInt(12345))

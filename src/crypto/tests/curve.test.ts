@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 
 import { G, pointToString, stringToPoint } from '../curve'
 
-test('Ristretto points can be represented as hex strings, or raw bytes', () => {
+test('Curve points can be represented as hex strings, or raw bytes', () => {
   const point = G.multiply(BigInt(12345))
   const hex = point.toHex()
   const bytes = point.toRawBytes()
@@ -10,7 +10,7 @@ test('Ristretto points can be represented as hex strings, or raw bytes', () => {
   expect(bytes.length).toBe(32)
 })
 
-test('can embed and extract strings into Ristretto points', () => {
+test('can embed and extract strings into Curve points', () => {
   const message = 'hello world'
   const point = stringToPoint(message)
   const extracted = pointToString(point)
