@@ -154,7 +154,36 @@ export const ValidVotersTable = ({
                       <td>{last_name}</td>
                     </>
                   )}
-                  {shouldShowDisplayNameColumn && <td>{display_name}</td>}
+                  {shouldShowDisplayNameColumn && (
+                    <td>
+                      <span className="flex justify-between group">
+                        <span>{display_name}</span>
+                        {/* Edit display name btn */}
+                        <span
+                          className="group-hover:opacity-50 opacity-0 cursor-pointer hover:!opacity-100"
+                          onClick={async () => {
+                            const new_display_name = prompt('Edit display name?', display_name || '')
+                            if (new_display_name === null) return
+                            if (new_display_name.trim() === (display_name || '').trim()) return
+
+                            const response = await api(`election/${election_id}/admin/edit-voter-display-name`, {
+                              email,
+                              new_display_name,
+                            })
+
+                            if (response.status === 201) {
+                              revalidate(election_id)
+                            } else {
+                              console.error(await response.json())
+                            }
+                          }}
+                        >
+                          &nbsp;
+                          <EditOutlined />
+                        </span>
+                      </span>
+                    </td>
+                  )}
 
                   <td>
                     <span className="flex justify-between group">
