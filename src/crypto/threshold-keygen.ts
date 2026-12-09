@@ -26,7 +26,7 @@ Each Pᵢ computes the shares s[i,j] = fᵢ(j) mod q for j = 1,...,n
 and sends s[i,j] secretly to party Pⱼ */
 export const evaluate_private_polynomial = (j: number, private_coefficients: bigint[]): bigint => {
   // Convert terms to polynomial
-  const terms = private_coefficients.map((a, degree) => mod(a * BigInt(j ** degree)))
+  const terms = private_coefficients.map((a, degree) => mod(a * BigInt(j) ** BigInt(degree)))
 
   // Sum up all the terms
   return sum_bigints(terms)
@@ -46,7 +46,7 @@ export const is_received_share_valid = (
   const g_to_share = G.multiply(received_secret)
 
   // Right side of equality check
-  const multiplicands = Broadcasts.map((B, k) => B.multiply(receivers_index_j ** k))
+  const multiplicands = Broadcasts.map((B, k) => B.multiply(BigInt(receivers_index_j) ** BigInt(k)))
 
   const product = sum_points(multiplicands)
 
@@ -121,7 +121,7 @@ export const combine_partials = (partial_decrypts: RP[]) => {
  */
 export function compute_g_to_keyshare(receivers_index_j: number, Broadcasts: RP[][]) {
   const g_to_rss = Broadcasts.map((Broadcast) => {
-    const multiplicands = Broadcast.map((B, k) => B.multiply(receivers_index_j ** k))
+    const multiplicands = Broadcast.map((B, k) => B.multiply(BigInt(receivers_index_j) ** BigInt(k)))
 
     return sum_points(multiplicands)
   })
