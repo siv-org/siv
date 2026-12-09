@@ -33,6 +33,7 @@ test('Point.toString() is stable and canonical', () => {
   // This test warns against changes in Point.toString(),
   // which would invalidate existing Fiat–Shamir proofs.
   const point = G.multiply(BigInt(12345))
-  const expected = 'b4c1b3cdef7ba1bd94fa95c7b736622046ef663285813c2293c52c5f4f9fb011'
+  const expected =
+    '248a826d2688dea6fe2b534ff851d82f735aa255b4e943816f6e5c77d94310a2013b52a13f2d596c93da30c50c312f22700d862d7bc02aa7'
   expect(point.toString()).toBe(expected)
 })

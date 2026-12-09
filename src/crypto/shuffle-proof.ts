@@ -5,7 +5,7 @@ import { bytesToHex } from './bytes-to-hex'
 import { CURVE_ORDER, G, invert, mod, Point, random_bigint, sum_bigints, sum_points } from './curve'
 import { sha256 } from './sha256'
 
-export const SHUFFLE_PROOF_VERSION = 2 as const
+export const SHUFFLE_PROOF_VERSION = 3 as const
 
 export type SequencesOfPairs = ElGamalPair[]
 
@@ -314,7 +314,15 @@ async function make_prng(
 ): Promise<{
   c: (Thetas: Point[]) => Promise<bigint>
   lambda: (Ds: Point[]) => Promise<bigint>
-  rhos: (As: Point[], Cs: Point[], Us: Point[], Ws: Point[], Gamma: Point, Lambda1: Point, Lambda2: Point) => Promise<bigint[]>
+  rhos: (
+    As: Point[],
+    Cs: Point[],
+    Us: Point[],
+    Ws: Point[],
+    Gamma: Point,
+    Lambda1: Point,
+    Lambda2: Point,
+  ) => Promise<bigint[]>
   t: (Xs: Point[], Ys: Point[]) => Promise<bigint>
 }> {
   const flat = (ps: ElGamalPair[]) => ps.flatMap(({ c1, c2 }) => [c1, c2])

@@ -1,24 +1,25 @@
 import * as modular from '@noble/curves/abstract/modular.js'
-import { CURVE, RistrettoPoint as Point } from '@noble/ed25519'
+import { decaf448 } from '@noble/curves/ed448.js'
 import { randomBytes } from 'crypto'
 
 import { pick_random_bigint } from './pick-random-bigint'
 
-export { CURVE, RistrettoPoint as Point } from '@noble/ed25519'
-export const CURVE_ORDER = CURVE.l
+export const Point = decaf448.Point
+export type Point = InstanceType<typeof Point> // eslint-disable-line no-redeclare
+export const CURVE_ORDER = Point.Fn.ORDER
 
 export const mod = (a: bigint, b = CURVE_ORDER) => modular.mod(a, b)
 export const invert = (a: bigint, b = CURVE_ORDER) => modular.invert(a, b)
 export const G = Point.BASE
 
-export const POINT_BYTES = 32 // Bytes in a Curve point
+export const POINT_BYTES = 56 // Bytes in a Curve point
 
 /** We have POINT_BYTES bytes to start,
 minus the first one for storing length,
 minus one more for min random entropy needed to find a valid point. */
 export const maxLength = POINT_BYTES - 2
 
-/** Embed binary data into a valid Ristretto255 point */
+/** Embed binary data into a valid point on our Curve */
 function embed(data: Uint8Array): Point {
   const { length } = data
   if (length > maxLength) throw new Error(`Too much data to embed: ${length} > ${maxLength}`)
@@ -29,7 +30,7 @@ function embed(data: Uint8Array): Point {
     const bytes = new Uint8Array(randomBytes(POINT_BYTES))
 
     // Store the data's length in the first byte
-    // BUT Ristretto needs the first bit to always be off
+    // BUT Decaf needs the first bit to always be off
     // so shift it left by one bit, then undo later
     bytes[0] = length << 1
 
@@ -38,7 +39,7 @@ function embed(data: Uint8Array): Point {
     // Now check if it's a valid point
     let point: Point
     try {
-      point = Point.fromHex(bytes)
+      point = Point.fromBytes(bytes)
     } catch {
       continue // Invalid point, retry
     }
@@ -56,7 +57,7 @@ export const stringToPoint = (message: string): Point => embed(new TextEncoder()
 
 /** Extract embedded data from a Curve point */
 function extract(point: Point): Uint8Array {
-  const bytes = point.toRawBytes()
+  const bytes = point.toBytes()
   const length = bytes[0] >> 1 // Extract length from 1st byte, undoing embed()'s left shift
   if (length > maxLength) throw new Error(`extract length ${length} > maxLength ${maxLength}`)
   return bytes.subarray(1, 1 + length)
