@@ -48,10 +48,10 @@ function embed(data: Uint8Array): Point {
   throw new Error(`Ran out of embedding attempts: ${maxAttempts}`)
 }
 
-/** Embed string data into a Ristretto255 point */
+/** Embed string data into a Curve point */
 export const stringToPoint = (message: string): Point => embed(new TextEncoder().encode(message))
 
-/** Extract embedded data from a Ristretto255 point */
+/** Extract embedded data from a Curve point */
 function extract(point: Point): Uint8Array {
   const bytes = point.toRawBytes()
   const length = bytes[0] >> 1 // Extract length from 1st byte, undoing embed()'s left shift
@@ -59,7 +59,7 @@ function extract(point: Point): Uint8Array {
   return bytes.subarray(1, 1 + length)
 }
 
-/** Extract string data from a Ristretto255 point */
+/** Extract string data from a Curve point */
 export const pointToString = (point: Point): string => new TextDecoder().decode(extract(point))
 
 /** Wrap pointToString in try/catch, returning '' on failure. */
@@ -71,12 +71,12 @@ export const safePointToString = (point: Point): string => {
   }
 }
 
-/** Give a cryptographically random bigint less than Curve25519's l */
+/** Give a cryptographically random bigint less than the group order `l` */
 export const random_bigint = (): bigint => pick_random_bigint(CURVE.l)
 
 /** Sum up an array of bigints in mod */
 export const sum_bigints = (bigs: bigint[], modulo = CURVE.l): bigint =>
   bigs.reduce((memo, term) => mod(memo + term, modulo))
 
-/** Sum up an array of RistrettoPoints */
+/** Sum up an array of Points */
 export const sum_points = (points: Point[]): Point => points.reduce((memo, term) => memo.add(term))
