@@ -1,5 +1,5 @@
 import { firebase } from 'api/_services'
-import { G, random_bigint, RP, stringToPoint } from 'src/crypto/curve'
+import { G, Point, random_bigint, stringToPoint } from 'src/crypto/curve'
 import { encrypt } from 'src/crypto/encrypt'
 import { generateAuthToken } from 'src/crypto/generate-auth-tokens'
 import { BALLOT_METHODS, ballotDesignFor, BallotMethod, sharedDemoElectionId } from 'src/demo/interactiveDemo/content'
@@ -85,7 +85,7 @@ export function makeDemoBallots(method: BallotMethod) {
             : method === 'plurality' || method === 'ranked' || position < 2
             ? name
             : 'BLANK'
-        const cipher = encrypt(RP.fromHex(publicKey), random_bigint(), stringToPoint(`${tracking}:${selection}`))
+        const cipher = encrypt(Point.fromHex(publicKey), random_bigint(), stringToPoint(`${tracking}:${selection}`))
         return [column, { encrypted: cipher.encrypted.toHex(), lock: cipher.lock.toHex() }]
       }),
     )

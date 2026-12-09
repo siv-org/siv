@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 
 import { api } from '../../api-helper'
 import { generate_public_coefficients } from '../../crypto/threshold-keygen'
@@ -43,7 +43,7 @@ export const PublicCommitments = ({ dispatch, state }: StateAndDispatch) => {
             <p key={index}>
               {state.commitments && (
                 <>
-                  A<sub>{index}</sub> = {`${RP.BASE}`} * {coeff} ≡ {state.commitments[index]}
+                  A<sub>{index}</sub> = {`${Point.BASE}`} * {coeff} ≡ {state.commitments[index]}
                 </>
               )}
             </p>

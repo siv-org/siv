@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 
 import { afterAll, beforeAll, beforeEach, describe, expect, mock, test } from 'bun:test'
 import Firebase from 'firebase-admin'
-import { random_bigint, RP, stringToPoint } from 'src/crypto/curve'
+import { Point, random_bigint, stringToPoint } from 'src/crypto/curve'
 import { encrypt } from 'src/crypto/encrypt'
 import { BALLOT_METHODS, BallotMethod, sharedDemoElectionId } from 'src/demo/interactiveDemo/content'
 import { generateColumnNames } from 'src/vote/generateColumnNames'
@@ -97,7 +97,7 @@ beforeAll(async () => {
 function cast(election_id: string, auth: string, tracking: string, choice = 'Jordan Park') {
   const election = records.get(`elections/${election_id}`)
   const cipher = encrypt(
-    RP.fromHex(String(election?.threshold_public_key)),
+    Point.fromHex(String(election?.threshold_public_key)),
     random_bigint(),
     stringToPoint(`${tracking}:${choice}`),
   )
@@ -430,7 +430,7 @@ describe('backend demo ballots using production decryption', () => {
       // Calling unlock twice should give the same results
       expect(await unlockDemoBallots(secret, samples, columns)).toEqual(rows)
 
-      expect(RP.fromHex(publicKey)).toBeDefined()
+      expect(Point.fromHex(publicKey)).toBeDefined()
     }, 30_000)
   }
 

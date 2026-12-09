@@ -1,4 +1,4 @@
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 import { compute_g_to_keyshare } from 'src/crypto/threshold-keygen'
 
 import { State } from '../trustee-state'
@@ -8,7 +8,7 @@ export const PublicKeyshares = ({ data }: { data: State }) => {
 
   if (!trustees) return <>Missing trustees</>
 
-  const Broadcasts = trustees.map((t) => t.commitments.map(RP.fromHex))
+  const Broadcasts = trustees.map((t) => t.commitments.map(Point.fromHex))
 
   const public_keyshares = trustees.map((t, index) => compute_g_to_keyshare(index + 1, Broadcasts))
 

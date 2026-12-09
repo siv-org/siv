@@ -1,6 +1,5 @@
-import { CURVE } from '@noble/ed25519'
-
 import { bytesToHex } from './bytes-to-hex'
+import { CURVE } from './curve'
 import { sha256 } from './sha256'
 
 /** Deterministically generates a pseudorandom bigint less than `max`, from a seed string. */

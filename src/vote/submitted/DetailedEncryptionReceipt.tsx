@@ -1,4 +1,4 @@
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 
 import { Paper } from '../../protocol/Paper'
 import { State } from '../vote-state'
@@ -40,7 +40,7 @@ Encryption Formula
 
 Encryption Public Key
   Recipient: ${state.public_key}
-  Generator: ${RP.BASE.toHex()}
+  Generator: ${Point.BASE.toHex()}
 
 ---------
 

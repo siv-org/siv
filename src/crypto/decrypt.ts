@@ -1,7 +1,7 @@
-import { RP } from './curve'
+import { Point } from './curve'
 import { Cipher, Public_Key } from './shuffle'
 
-export function decrypt(secret_key: bigint, cipher: Cipher): RP {
+export function decrypt(secret_key: bigint, cipher: Cipher): Point {
   const { encrypted, lock } = cipher
 
   const shared_secret = lock.multiply(secret_key)
@@ -17,7 +17,7 @@ export function decrypt(secret_key: bigint, cipher: Cipher): RP {
  * Encryption: encrypted = message + (public_key * randomizer)
  * Decryption: message = encrypted - (public_key * randomizer)
  */
-export function decryptWithRandomizer(public_key: Public_Key, randomizer: bigint, cipher: Cipher): RP {
+export function decryptWithRandomizer(public_key: Public_Key, randomizer: bigint, cipher: Cipher): Point {
   const { encrypted } = cipher
 
   // Calculate shared_secret = public_key * randomizer (same as in encryption)

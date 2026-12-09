@@ -2,7 +2,7 @@ import { firebase } from 'api/_services'
 import { pusher } from 'api/pusher'
 import bluebird from 'bluebird'
 import { NextApiRequest, NextApiResponse } from 'next'
-import { RP, safePointToString } from 'src/crypto/curve'
+import { Point, safePointToString } from 'src/crypto/curve'
 import { destringifyPartial, stringifyPartial } from 'src/crypto/stringify-partials'
 import { CipherStrings } from 'src/crypto/stringify-shuffle'
 import {
@@ -99,9 +99,9 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
             bluebird.props({
               ...acc,
               [column]: bluebird.map((shuffled as Shuffled)[column].shuffled, async ({ lock }) => ({
-                partial: partial_decrypt(RP.fromHex(lock), BigInt(private_keyshare)).toHex(),
+                partial: partial_decrypt(Point.fromHex(lock), BigInt(private_keyshare)).toHex(),
                 proof: stringifyPartial(
-                  await generate_partial_decryption_proof(RP.fromHex(lock), BigInt(private_keyshare)),
+                  await generate_partial_decryption_proof(Point.fromHex(lock), BigInt(private_keyshare)),
                 ),
               })),
             }),
@@ -165,7 +165,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       console.log('⚠️  Not all trustees have provided enough partials')
     } else {
       // Verify that all partials have passing ZK Proofs
-      const all_broadcasts = trustees.map(({ commitments }) => commitments.map(RP.fromHex))
+      const all_broadcasts = trustees.map(({ commitments }) => commitments.map(Point.fromHex))
       const last_trustees_shuffled = trusteeShuffled[trusteeShuffled.length - 1]
       let any_failed = false
 
@@ -181,9 +181,9 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
           (column) =>
             bluebird.map(partials[column].partials, async ({ partial, proof }: PartialWithProof, voteIndex) => {
               const result = await verify_partial_decryption_proof(
-                RP.fromHex(last_trustees_shuffled[column].shuffled[voteIndex].lock),
+                Point.fromHex(last_trustees_shuffled[column].shuffled[voteIndex].lock),
                 g_to_trustees_keyshare,
-                RP.fromHex(partial),
+                Point.fromHex(partial),
                 destringifyPartial(proof),
               )
               if (!result) any_failed = true
@@ -201,11 +201,11 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
           // For each row
           return (list as { shuffled: { encrypted: string }[] }).shuffled.map(({ encrypted }, index) => {
             // 1. First we combine the partials to get the ElGamal shared secret
-            const partials = trusteePartials.map((t) => RP.fromHex(t[key]?.partials[index]?.partial || ''))
+            const partials = trusteePartials.map((t) => Point.fromHex(t[key]?.partials[index]?.partial || ''))
             const shared_secret = combine_partials(partials)
 
             // 2. Then we can unlock each messages
-            const unlocked = unlock_message_with_shared_secret(shared_secret, RP.fromHex(encrypted))
+            const unlocked = unlock_message_with_shared_secret(shared_secret, Point.fromHex(encrypted))
             return safePointToString(unlocked)
           })
         }) as Record<string, string[]>

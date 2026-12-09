@@ -1,7 +1,7 @@
 import { sumBy } from 'lodash-es'
 import { NextApiRequest, NextApiResponse } from 'next'
 import { secretsMatch } from 'src/_shared/secretsMatch'
-import { random_bigint, RP } from 'src/crypto/curve'
+import { Point, random_bigint } from 'src/crypto/curve'
 import { keygenDecrypt, keygenEncrypt } from 'src/crypto/keygen-encrypt'
 import { CipherStrings } from 'src/crypto/stringify-shuffle'
 import {
@@ -109,7 +109,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
       // Then we encrypt
       const encrypted_pairwise_share = JSON.stringify(
-        await keygenEncrypt(RP.fromHex(body.recipient_key), pairwise_randomizer, pairwise_share),
+        await keygenEncrypt(Point.fromHex(body.recipient_key), pairwise_randomizer, pairwise_share),
       )
 
       const admin_update = {
@@ -139,7 +139,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       )
 
       // Verify the received share
-      const verification = is_received_share_valid(BigInt(decrypted_share), 1, trustee.commitments.map(RP.fromHex))
+      const verification = is_received_share_valid(BigInt(decrypted_share), 1, trustee.commitments.map(Point.fromHex))
 
       // Store all the new data we created
       const admin_update = {
@@ -173,7 +173,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       // Get all trustees
       const trustees: Trustee[] = []
       ;(await electionDoc.collection('trustees').get()).forEach((doc) => trustees.push({ ...doc.data() } as Trustee))
-      const constant_commitments = trustees.map((t) => RP.fromHex(t.commitments[0]))
+      const constant_commitments = trustees.map((t) => Point.fromHex(t.commitments[0]))
 
       // (2) Calculate & store public threshold key
       const threshold_public_key = compute_pub_key(constant_commitments).toString()
@@ -183,7 +183,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
       // (3) Encrypt test message
       // (since it's just for testing, we only need the Lock half to compute the partial)
-      const Lock = RP.BASE.multiply(randomizer)
+      const Lock = Point.BASE.multiply(randomizer)
 
       // (4) Partially decrypt test message
       const partial_decryption = partial_decrypt(Lock, BigInt(private_keyshare)).toString()

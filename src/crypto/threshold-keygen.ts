@@ -3,12 +3,11 @@
 // by Rosario Gennaro, Stanislaw Jarecki, Hugo Krawczyk and Tal Rabin
 // Section 3 Figure 1
 
-import { CURVE } from '@noble/ed25519'
 import { range } from 'src/utils'
 
 import { AsyncReturnType } from './async-return-type'
 import { bigint_from_seed } from './bigint-from-seed'
-import { G, mod, random_bigint, RP, sum_bigints, sum_points } from './curve'
+import { CURVE, G, mod, Point, random_bigint, sum_bigints, sum_points } from './curve'
 import { moduloLambda } from './lagrange'
 
 /**
@@ -18,7 +17,7 @@ import { moduloLambda } from './lagrange'
 export const pick_private_coefficients = (threshold: number) => range(threshold).map(random_bigint)
 
 /** Pᵢ broadcasts A[i,k] = g^(a[i,k]) mod p for k = 0,...,t. */
-export const generate_public_coefficients = (private_coefficients: bigint[]): RP[] =>
+export const generate_public_coefficients = (private_coefficients: bigint[]): Point[] =>
   private_coefficients.map((a) => G.multiply(a))
 
 /**
@@ -40,7 +39,7 @@ export const evaluate_private_polynomial = (j: number, private_coefficients: big
 export const is_received_share_valid = (
   received_secret: bigint,
   receivers_index_j: number,
-  Broadcasts: RP[],
+  Broadcasts: Point[],
 ): boolean => {
   // Left side of equality check
   const g_to_share = G.multiply(received_secret)
@@ -85,14 +84,14 @@ export const compute_pub_key = sum_points
 /** Each party Pⱼ of Q broadcast
     dⱼ = c[1]^(sⱼ)
 similar to DKG scheme */
-export const partial_decrypt = (lock: RP, private_key_share: bigint) => lock.multiply(private_key_share)
+export const partial_decrypt = (lock: Point, private_key_share: bigint) => lock.multiply(private_key_share)
 
 /** then compute:
     d = d[1]^λ[1] ... d[t]^λ[t]
       = c[1]^(s[1]λ[1]) ... c[1]^(s[t]λ[t])
       = c[1]^a
 */
-export const combine_partials = (partial_decrypts: RP[]) => {
+export const combine_partials = (partial_decrypts: Point[]) => {
   const indices = range(1, partial_decrypts.length + 1)
 
   const indices_as_bigs = indices.map((index) => [BigInt(index)])
@@ -119,7 +118,7 @@ export const combine_partials = (partial_decrypts: RP[]) => {
  *  Thus anyone can calculate:
  *  g^ks = g ^ (rs_1 + rs_2 + rs_3) = g^rs_1 * g^rs_2 * g^rs_3
  */
-export function compute_g_to_keyshare(receivers_index_j: number, Broadcasts: RP[][]) {
+export function compute_g_to_keyshare(receivers_index_j: number, Broadcasts: Point[][]) {
   const g_to_rss = Broadcasts.map((Broadcast) => {
     const multiplicands = Broadcast.map((B, k) => B.multiply(BigInt(receivers_index_j) ** BigInt(k)))
 
@@ -142,7 +141,7 @@ export function compute_g_to_keyshare(receivers_index_j: number, Broadcasts: RP[
  *  Based on Chaum-Pedersen ZK Proof of Discrete Logs
  *
  */
-export async function generate_partial_decryption_proof(cipher_lock: RP, trustees_secret: bigint) {
+export async function generate_partial_decryption_proof(cipher_lock: Point, trustees_secret: bigint) {
   // Prover picks a secret random integer less than q
   const secret_r = random_bigint()
 
@@ -162,7 +161,7 @@ export async function generate_partial_decryption_proof(cipher_lock: RP, trustee
 }
 
 /** Fiat-Shamir deterministic PRNG challenge integers */
-const prngR = (cipher_lock: RP, g_to_trustees_keyshare: RP, R: RP, LR: RP) =>
+const prngR = (cipher_lock: Point, g_to_trustees_keyshare: Point, R: Point, LR: Point) =>
   bigint_from_seed(['partial_decryption_proof', cipher_lock, g_to_trustees_keyshare, R, LR, G].join(','))
 
 /** Verifies a non-interactive Zero Knowledge proof of a valid partial decryption
@@ -180,9 +179,9 @@ const prngR = (cipher_lock: RP, g_to_trustees_keyshare: RP, R: RP, LR: RP) =>
  *
  */
 export async function verify_partial_decryption_proof(
-  cipher_lock: RP,
-  g_to_trustees_keyshare: RP,
-  partial_decryption: RP,
+  cipher_lock: Point,
+  g_to_trustees_keyshare: Point,
+  partial_decryption: Point,
   { LR, O, R }: AsyncReturnType<typeof generate_partial_decryption_proof>,
 ): Promise<boolean> {
   // Recalculate deterministic verifier nonce
@@ -208,7 +207,7 @@ export async function verify_partial_decryption_proof(
 /** Thereafter, compute
     m = c[2] / d
 */
-export const unlock_message_with_shared_secret = (shared_secret: RP, sealed_data: RP): RP => {
+export const unlock_message_with_shared_secret = (shared_secret: Point, sealed_data: Point): Point => {
   const decrypted = sealed_data.subtract(shared_secret)
 
   return decrypted

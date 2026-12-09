@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { RP, stringToPoint } from 'src/crypto/curve'
+import { Point, stringToPoint } from 'src/crypto/curve'
 
 import { api } from '../../api-helper'
 import { partial_decrypt } from '../../crypto/threshold-keygen'
@@ -10,7 +10,7 @@ import { EncryptionNote } from './EncryptionNote'
 
 export const plaintext = 'Hello World'
 export const randomizer = BigInt('2417724384034137663855661539098615942228874043861702527369412269014269114')
-const unlock = RP.BASE.multiply(randomizer)
+const unlock = Point.BASE.multiply(randomizer)
 
 export const PartialDecryptionTest = ({ dispatch, state }: StateAndDispatch) => {
   const { partial_decryption: partial, private_keyshare, threshold_public_key, trustees = [] } = state
@@ -36,7 +36,7 @@ export const PartialDecryptionTest = ({ dispatch, state }: StateAndDispatch) => 
 
   if (!threshold_public_key) return <></>
 
-  const encrypted = RP.fromHex(threshold_public_key).multiplyUnsafe(randomizer).add(stringToPoint(plaintext))
+  const encrypted = Point.fromHex(threshold_public_key).multiplyUnsafe(randomizer).add(stringToPoint(plaintext))
 
   return (
     <>
@@ -54,7 +54,7 @@ export const PartialDecryptionTest = ({ dispatch, state }: StateAndDispatch) => 
           Encrypted = {plaintext} + ({threshold_public_key} * {`${randomizer}`}) ≡ {`${encrypted}`}
         </li>
         <li>
-          Unlock = {`${RP.BASE}`} * {`${randomizer}`} ≡ {`${unlock}`}
+          Unlock = {`${Point.BASE}`} * {`${randomizer}`} ≡ {`${unlock}`}
         </li>
       </ul>
       <p>

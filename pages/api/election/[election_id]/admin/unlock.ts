@@ -3,7 +3,7 @@ import { mapValues } from 'lodash-es'
 import { NextApiRequest, NextApiResponse } from 'next'
 import { safeOrigin } from 'src/_shared/safeOrigin'
 import { getStatus } from 'src/admin/Voters/Signature'
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 import { fastShuffle, shuffleWithoutProof, shuffleWithProof } from 'src/crypto/shuffle'
 import { CipherStrings, stringifyShuffle, stringifyShuffleWithoutProof } from 'src/crypto/stringify-shuffle'
 
@@ -113,7 +113,7 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
     // Fast shuffle, without building proofs, since there are no privacy protectors. We can still build a proof later
     const shuffled = await bluebird.props(
-      mapValues(split, async (list) => fastShuffle(list.map((row) => mapValues(row, RP.fromHex)))),
+      mapValues(split, async (list) => fastShuffle(list.map((row) => mapValues(row, Point.fromHex)))),
     )
     elapsed('fastShuffle')
 
@@ -162,8 +162,8 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
     const shuffled = await bluebird.props(
       mapValues(split, async (list) => {
         const shuffleArgs: Parameters<typeof shuffleWithProof> = [
-          RP.fromHex(threshold_public_key),
-          list.map((row) => mapValues(row, RP.fromHex)),
+          Point.fromHex(threshold_public_key),
+          list.map((row) => mapValues(row, Point.fromHex)),
         ]
 
         if (skip_shuffle_proofs) {

@@ -1,6 +1,6 @@
 import { mapValues } from 'lodash-es'
 import { NextApiRequest, NextApiResponse } from 'next'
-import { RP, safePointToString } from 'src/crypto/curve'
+import { Point, safePointToString } from 'src/crypto/curve'
 import { decrypt } from 'src/crypto/decrypt'
 import { CipherStrings } from 'src/crypto/stringify-shuffle'
 
@@ -14,4 +14,4 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 }
 
 export const decryptColumn = (column: CipherStrings[], decryption_key: string) =>
-  column.map((cipher) => safePointToString(decrypt(BigInt(decryption_key), mapValues(cipher, RP.fromHex))))
+  column.map((cipher) => safePointToString(decrypt(BigInt(decryption_key), mapValues(cipher, Point.fromHex))))

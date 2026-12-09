@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { pointToString, RP } from 'src/crypto/curve'
+import { Point, pointToString } from 'src/crypto/curve'
 import { decrypt } from 'src/crypto/decrypt'
 import { generate_key_pair } from 'src/crypto/generate-key-pair'
 
@@ -13,7 +13,7 @@ const blank = (): State => ({ encoded: {}, encrypted: {}, plaintext: {}, randomi
 function decryptSelection(state: State, key: string) {
   const cipher = state.encrypted[key]
   return pointToString(
-    decrypt(decryption_key, { encrypted: RP.fromHex(cipher.encrypted), lock: RP.fromHex(cipher.lock) }),
+    decrypt(decryption_key, { encrypted: Point.fromHex(cipher.encrypted), lock: Point.fromHex(cipher.lock) }),
   )
 }
 

@@ -1,12 +1,12 @@
 import { map, mapValues, merge } from 'lodash-es'
 import { createContext, useContext, useMemo, useReducer } from 'react'
-import { random_bigint, RP, stringToPoint } from 'src/crypto/curve'
+import { Point, random_bigint, stringToPoint } from 'src/crypto/curve'
 import { generateTrackingNum } from 'src/vote/tracking-num'
 
 import { encrypt } from '../crypto/encrypt'
 import { public_key, voters } from './election-parameters'
 
-const rand = () => RP.BASE.multiplyUnsafe(random_bigint()).toHex()
+const rand = () => Point.BASE.multiplyUnsafe(random_bigint()).toHex()
 export const randEncrypted = () => `{ encrypted: ${rand()}, lock: ${rand()} }`
 
 const initState = {
@@ -40,7 +40,7 @@ function reducer(prev: State, payload: Payload) {
   const encrypted = mapValues(newState.plaintext as Record<string, string>, (value, key) => {
     const random = random_bigint()
     randomizer[key] = String(random)
-    const cipher = encrypt(RP.fromHex(public_key), random, stringToPoint(`${verification}:${value}`))
+    const cipher = encrypt(Point.fromHex(public_key), random, stringToPoint(`${verification}:${value}`))
 
     return `{ \n${map(cipher, (v, k) => `${k}: ${v}`).join(',\n\t ')} \n}`
   })

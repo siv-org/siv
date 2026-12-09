@@ -1,4 +1,4 @@
-import { CURVE, RP } from 'src/crypto/curve'
+import { CURVE, Point } from 'src/crypto/curve'
 
 import { State } from '../trustee-state'
 
@@ -20,7 +20,7 @@ export const Parameters = ({ state }: { state: State }) => {
           Prime Order <i>l</i> = {`${CURVE.l}`} ({CURVE.l.toString(2).length} bits)
         </li>
         <li>
-          Generator <i>G</i> = {`${RP.BASE}`}
+          Generator <i>G</i> = {`${Point.BASE}`}
         </li>
       </ul>
       <p>Ristretto points are represented by capital letters, scalars by lowercase.</p>

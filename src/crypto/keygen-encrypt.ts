@@ -1,7 +1,7 @@
 import { Crypto } from '@peculiar/webcrypto'
 
 import { bytesToHex, hexToBytes } from './bytes-to-hex'
-import { RP } from './curve'
+import { Point } from './curve'
 import { sha256 } from './sha256'
 
 const crypto = new Crypto()
@@ -45,7 +45,7 @@ const deriveKey = async (sharedSecret: string): Promise<CryptoKey> => {
 export async function keygenDecrypt(privateKey: bigint, ciphertext: string): Promise<string> {
   const { cipherhex, Unlock } = JSON.parse(ciphertext) as { cipherhex: string; Unlock: string; }
 
-  const sharedSecret = RP.fromHex(Unlock).multiply(privateKey).toHex()
+  const sharedSecret = Point.fromHex(Unlock).multiply(privateKey).toHex()
   const shared_key = await deriveKey(sharedSecret)
 
   const cipher_bytes = hexToBytes(cipherhex)
@@ -65,7 +65,7 @@ export async function keygenDecrypt(privateKey: bigint, ciphertext: string): Pro
 }
 
 export async function keygenEncrypt(
-  recipient_address: RP,
+  recipient_address: Point,
   nonce: bigint,
   message: string,
 ): Promise<{ cipherhex: string; Unlock: string; }> {
@@ -77,7 +77,7 @@ export async function keygenEncrypt(
 
   const cipherhex = bytesToHex(ciphertext)
 
-  const Unlock = RP.BASE.multiply(nonce).toHex()
+  const Unlock = Point.BASE.multiply(nonce).toHex()
 
   // console.log('🟣 encrypt message', message)
   // console.log('🟣 encrypt nonce', nonce)

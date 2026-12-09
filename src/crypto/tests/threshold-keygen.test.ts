@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { mapValues, noop } from 'lodash'
 
-import { CURVE, G, random_bigint, RP, stringToPoint } from '../curve'
+import { CURVE, G, Point, random_bigint, stringToPoint } from '../curve'
 import { decrypt } from '../decrypt'
 import { encrypt } from '../encrypt'
 import {
@@ -18,7 +18,7 @@ import {
 
 // This type will accumulate data throughout this script
 type Trustee = {
-  broadcast: RP[]
+  broadcast: Point[]
   keyshare?: bigint
   name: string
   private_coefficients: bigint[]
@@ -156,7 +156,7 @@ const plaintext = 'D'
 log({ plaintext })
 const encoded = stringToPoint(plaintext)
 test('encoded to a point successfully', () => {
-  expect(encoded, 'encoded is a point').toBeInstanceOf(RP)
+  expect(encoded, 'encoded is a point').toBeInstanceOf(Point)
 })
 log({ encoded })
 const encrypted = encrypt(pub_key, random_bigint(), encoded)
@@ -164,7 +164,7 @@ log({ encrypted })
 // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 const partials = trustees.map((trustee) => partial_decrypt(encrypted.lock, trustee.keyshare!))
 test('Each trustee can partially decrypt', () => {
-  partials.forEach((partial) => expect(partial, 'partial is RP').toBeInstanceOf(RP))
+  partials.forEach((partial) => expect(partial, 'partial is Point').toBeInstanceOf(Point))
 })
 log({ partials })
 

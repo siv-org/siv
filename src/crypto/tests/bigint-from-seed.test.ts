@@ -29,8 +29,8 @@ test("RPs implicitly cast .toHex() when .join()'d", () => {
   expect(joined).toBe(`${explicitHex},${explicitHex}`)
 })
 
-test('RP.toString() is stable and canonical', () => {
-  // This test warns against changes in RP.toString(),
+test('Point.toString() is stable and canonical', () => {
+  // This test warns against changes in Point.toString(),
   // which would invalidate existing Fiat–Shamir proofs.
   const point = G.multiply(BigInt(12345))
   const expected = 'b4c1b3cdef7ba1bd94fa95c7b736622046ef663285813c2293c52c5f4f9fb011'

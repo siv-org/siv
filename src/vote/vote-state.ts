@@ -1,5 +1,5 @@
 import { mapValues, merge, pick } from 'lodash-es'
-import { random_bigint, RP, stringToPoint } from 'src/crypto/curve'
+import { Point, random_bigint, stringToPoint } from 'src/crypto/curve'
 import { CipherStrings } from 'src/crypto/stringify-shuffle'
 
 import { encrypt } from '../crypto/encrypt'
@@ -127,7 +127,7 @@ function encryptSelections(plaintext: Map, tracking: string, public_key: string)
     randomizer[key] = String(random)
 
     // Encrypt the encoded value w/ its randomizer
-    const cipher = encrypt(RP.fromHex(public_key), random, RP.fromHex(encoded[key]))
+    const cipher = encrypt(Point.fromHex(public_key), random, Point.fromHex(encoded[key]))
 
     // Store the encrypted cipher as strings
     return mapValues(cipher, String)

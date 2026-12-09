@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 
 import { compute_pub_key } from '../../crypto/threshold-keygen'
 import { StateAndDispatch } from '../trustee-state'
@@ -11,7 +11,7 @@ export const PublicThresholdKey = ({ dispatch, state }: StateAndDispatch) => {
     // Don't start until after private keyshare is calculated
     if (!private_keyshare) return
 
-    const constant_commitments = trustees.map((t) => RP.fromHex(t.commitments[0]))
+    const constant_commitments = trustees.map((t) => Point.fromHex(t.commitments[0]))
 
     dispatch({ threshold_public_key: compute_pub_key(constant_commitments).toString() })
   }, [private_keyshare])

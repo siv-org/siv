@@ -1,5 +1,5 @@
-import { CURVE } from '@noble/ed25519'
 import { useEffect } from 'react'
+import { CURVE } from 'src/crypto/curve'
 
 import { pick_private_coefficients } from '../../crypto/threshold-keygen'
 import { PrivateBox } from '../PrivateBox'

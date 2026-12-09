@@ -1,8 +1,8 @@
-import { random_bigint, RP } from 'src/crypto/curve'
+import { Point, random_bigint } from 'src/crypto/curve'
 import { generateAuthToken } from 'src/crypto/generate-auth-tokens'
 
 export const decryption_key = random_bigint()
-export const public_key = RP.BASE.multiply(decryption_key).toHex()
+export const public_key = Point.BASE.multiply(decryption_key).toHex()
 
 export const candidates = ['Angela Alioto', 'London Breed', 'Mark Leno', 'Jane Kim']
 

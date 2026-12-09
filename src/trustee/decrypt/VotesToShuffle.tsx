@@ -3,7 +3,7 @@ import { LoadingOutlined } from '@ant-design/icons'
 import bluebird from 'bluebird'
 import { mapValues } from 'lodash-es'
 import { Dispatch, Fragment, SetStateAction, useEffect, useReducer, useState } from 'react'
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 import { destringifyShuffle, stringifyShuffle, stringifyShuffleWithoutProof } from 'src/crypto/stringify-shuffle'
 
 import { api } from '../../api-helper'
@@ -100,10 +100,10 @@ export const VotesToShuffle = ({
           const { proof, shuffled: shuffledCol } = destringifyShuffle(shuffled[column])
 
           verify_shuffle_proof(
-            rename_to_c1_and_2(inputs.map((c) => mapValues(c, RP.fromHex))),
+            rename_to_c1_and_2(inputs.map((c) => mapValues(c, Point.fromHex))),
             rename_to_c1_and_2(shuffledCol),
             proof,
-            RP.fromHex(threshold_public_key!),
+            Point.fromHex(threshold_public_key!),
           ).then((result) => {
             set_validated_proofs({ column, email, result, type: 'UPDATE' })
           })
@@ -125,8 +125,8 @@ export const VotesToShuffle = ({
     const shuffled = await bluebird.props(
       mapValues(prev_trustees_shuffled, async (list) => {
         const shuffleArgs: Parameters<typeof shuffleWithProof> = [
-          RP.fromHex(threshold_public_key!),
-          list.shuffled.map((c) => mapValues(c, RP.fromHex)),
+          Point.fromHex(threshold_public_key!),
+          list.shuffled.map((c) => mapValues(c, Point.fromHex)),
         ]
 
         if (skip_shuffle_proofs) {

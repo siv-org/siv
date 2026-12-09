@@ -1,9 +1,8 @@
-import { CURVE } from '@noble/ed25519'
 import { modPow } from 'bigint-mod-arith'
 
 import { bigint_from_seed } from './bigint-from-seed'
 import { bytesToHex } from './bytes-to-hex'
-import { G, invert, mod, random_bigint, RP, sum_bigints, sum_points } from './curve'
+import { CURVE, G, invert, mod, Point, random_bigint, sum_bigints, sum_points } from './curve'
 import { sha256 } from './sha256'
 
 export const SHUFFLE_PROOF_VERSION = 2 as const
@@ -11,37 +10,37 @@ export const SHUFFLE_PROOF_VERSION = 2 as const
 export type SequencesOfPairs = ElGamalPair[]
 
 export type Shuffle_Proof = {
-  As: RP[]
-  Cs: RP[]
-  Ds: RP[]
-  Gamma: RP
-  H: RP // Public_Threshold_Key aka Encryption_Address
-  Lambda1: RP
-  Lambda2: RP
+  As: Point[]
+  Cs: Point[]
+  Ds: Point[]
+  Gamma: Point
+  H: Point // Public_Threshold_Key aka Encryption_Address
+  Lambda1: Point
+  Lambda2: Point
   sigmas: bigint[]
   simple_shuffle_proof: Simple_Shuffle_Proof
   tau: bigint
-  Us: RP[]
+  Us: Point[]
   version: typeof SHUFFLE_PROOF_VERSION
-  Ws: RP[]
+  Ws: Point[]
 }
 
 export type Simple_Shuffle_Proof = {
   alphas: bigint[]
-  Gamma: RP
-  Thetas: RP[]
-  Xs: RP[]
-  Ys: RP[]
+  Gamma: Point
+  Thetas: Point[]
+  Xs: Point[]
+  Ys: Point[]
 }
 
-type ElGamalPair = { c1: RP; c2: RP }
+type ElGamalPair = { c1: Point; c2: Point }
 
 export async function generate_shuffle_proof(
   inputs: SequencesOfPairs,
   outputs: SequencesOfPairs,
   reencrypts: bigint[],
   permutes: number[],
-  H: RP,
+  H: Point,
 ): Promise<Shuffle_Proof> {
   // All 4 input arrays need the same length
   const { length } = inputs
@@ -117,7 +116,7 @@ export async function verify_shuffle_proof(
   inputs: SequencesOfPairs,
   outputs: SequencesOfPairs,
   { As, Cs, Ds, Gamma, H, Lambda1, Lambda2, sigmas, simple_shuffle_proof, tau, Us, version, Ws }: Shuffle_Proof,
-  election_public_key: RP,
+  election_public_key: Point,
   { debug } = { debug: false },
 ): Promise<boolean> {
   if (version !== SHUFFLE_PROOF_VERSION)
@@ -170,13 +169,13 @@ export async function verify_shuffle_proof(
   const Phi1 = outputs.reduce(
     (accum, output, i) =>
       accum.add(output.c1.multiplyUnsafe(sigmas[i])).add(inputs[i].c1.multiplyUnsafe(mod(-rhos[i]))),
-    RP.ZERO,
+    Point.ZERO,
   )
 
   const Phi2 = outputs.reduce(
     (accum, output, i) =>
       accum.add(output.c2.multiplyUnsafe(sigmas[i])).add(inputs[i].c2.multiplyUnsafe(mod(-rhos[i]))),
-    RP.ZERO,
+    Point.ZERO,
   )
 
   // Sigma equality checks
@@ -311,17 +310,17 @@ Compress to a fixed-size digest after each step so hashing stays O(n), not O(n²
 async function make_prng(
   inputs: SequencesOfPairs,
   outputs: SequencesOfPairs,
-  H: RP,
+  H: Point,
 ): Promise<{
-  c: (Thetas: RP[]) => Promise<bigint>
-  lambda: (Ds: RP[]) => Promise<bigint>
-  rhos: (As: RP[], Cs: RP[], Us: RP[], Ws: RP[], Gamma: RP, Lambda1: RP, Lambda2: RP) => Promise<bigint[]>
-  t: (Xs: RP[], Ys: RP[]) => Promise<bigint>
+  c: (Thetas: Point[]) => Promise<bigint>
+  lambda: (Ds: Point[]) => Promise<bigint>
+  rhos: (As: Point[], Cs: Point[], Us: Point[], Ws: Point[], Gamma: Point, Lambda1: Point, Lambda2: Point) => Promise<bigint[]>
+  t: (Xs: Point[], Ys: Point[]) => Promise<bigint>
 }> {
   const flat = (ps: ElGamalPair[]) => ps.flatMap(({ c1, c2 }) => [c1, c2])
   let prior = await digest([H, ...flat(inputs), ...flat(outputs)].join(','))
 
-  const challenge = async (label: string, parts: RP[]) => {
+  const challenge = async (label: string, parts: Point[]) => {
     const d = await digest([label, prior, ...parts].join(','))
     prior = d
     return bigint_from_seed(d)

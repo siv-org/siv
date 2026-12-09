@@ -1,7 +1,7 @@
 import { mapValues } from 'lodash'
 
 import { AsyncReturnType } from './async-return-type'
-import { RP } from './curve'
+import { Point } from './curve'
 import { shuffleWithoutProof, shuffleWithProof } from './shuffle'
 import { SHUFFLE_PROOF_VERSION } from './shuffle-proof'
 
@@ -17,34 +17,34 @@ export function destringifyShuffle({
   const simple = p.simple_shuffle_proof
   return {
     proof: {
-      As: p.As.map(RP.fromHex),
-      Cs: p.Cs.map(RP.fromHex),
-      Ds: p.Ds.map(RP.fromHex),
-      Gamma: RP.fromHex(p.Gamma),
-      H: RP.fromHex(p.H),
-      Lambda1: RP.fromHex(p.Lambda1),
-      Lambda2: RP.fromHex(p.Lambda2),
+      As: p.As.map(Point.fromHex),
+      Cs: p.Cs.map(Point.fromHex),
+      Ds: p.Ds.map(Point.fromHex),
+      Gamma: Point.fromHex(p.Gamma),
+      H: Point.fromHex(p.H),
+      Lambda1: Point.fromHex(p.Lambda1),
+      Lambda2: Point.fromHex(p.Lambda2),
       sigmas: p.sigmas.map(BigInt),
       simple_shuffle_proof: {
         alphas: simple.alphas.map(BigInt),
-        Gamma: RP.fromHex(simple.Gamma),
-        Thetas: simple.Thetas.map(RP.fromHex),
-        Xs: simple.Xs.map(RP.fromHex),
-        Ys: simple.Ys.map(RP.fromHex),
+        Gamma: Point.fromHex(simple.Gamma),
+        Thetas: simple.Thetas.map(Point.fromHex),
+        Xs: simple.Xs.map(Point.fromHex),
+        Ys: simple.Ys.map(Point.fromHex),
       },
       tau: BigInt(p.tau),
-      Us: p.Us.map(RP.fromHex),
+      Us: p.Us.map(Point.fromHex),
       version: SHUFFLE_PROOF_VERSION,
-      Ws: p.Ws.map(RP.fromHex),
+      Ws: p.Ws.map(Point.fromHex),
     },
-    shuffled: shuffled.map((r) => mapValues(r, RP.fromHex)),
+    shuffled: shuffled.map((r) => mapValues(r, Point.fromHex)),
   }
 }
 
 export function destringifyShuffleWithoutProof({
   shuffled,
 }: ReturnType<typeof stringifyShuffleWithoutProof>): AsyncReturnType<typeof shuffleWithoutProof> {
-  return { shuffled: shuffled.map((r) => mapValues(r, RP.fromHex)) }
+  return { shuffled: shuffled.map((r) => mapValues(r, Point.fromHex)) }
 }
 
 export function stringifyShuffle({ proof, shuffled }: AsyncReturnType<typeof shuffleWithProof>) {

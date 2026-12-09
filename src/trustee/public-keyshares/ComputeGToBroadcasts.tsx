@@ -8,7 +8,7 @@ Anyone can calculate each g*rs_1, g*rs_2, g*rs_3 as Sum( c from 1 to t ){ Ac * (
 
 Thus anyone can calculate: g*ks = g * (rs_1 + rs_2 + rs_3) = g*rs_1 * g*rs_2 * g*rs_3`
 
-const text = `function compute_g_to_keyshare(receivers_index_j: number, Broadcasts: RP[][]) {
+const text = `function compute_g_to_keyshare(receivers_index_j: number, Broadcasts: Point[][]) {
   const g_to_rss = Broadcasts.map((Broadcast) => {
     const multiplicands = Broadcast.map((B, k) => B.multiply(receivers_index_j ** k))
 

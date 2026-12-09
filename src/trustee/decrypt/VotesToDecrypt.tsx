@@ -3,7 +3,7 @@ import { LoadingOutlined } from '@ant-design/icons'
 import bluebird from 'bluebird'
 import { mapValues } from 'lodash-es'
 import { Dispatch, SetStateAction, useEffect, useReducer, useState } from 'react'
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 import { destringifyPartial, stringifyPartial } from 'src/crypto/stringify-partials'
 
 import { api } from '../../api-helper'
@@ -66,7 +66,7 @@ export const VotesToDecrypt = ({
   const num_partials_from_trustees = trustees.map(
     ({ email }) => Object.values(partialsByEmail[email] ?? {})[0]?.length || 0,
   )
-  const all_Broadcasts = trustees.map(({ commitments }) => commitments.map(RP.fromHex))
+  const all_Broadcasts = trustees.map(({ commitments }) => commitments.map(Point.fromHex))
   useEffect(() => {
     trustees.forEach(({ email }, index) => {
       const partials = partialsByEmail[email] ?? {}
@@ -91,9 +91,9 @@ export const VotesToDecrypt = ({
         trustee_validations[column].forEach((_, voteIndex) => {
           const { partial, proof } = partials[column][voteIndex]
           verify_partial_decryption_proof(
-            RP.fromHex(last_trustees_shuffled[column].shuffled[voteIndex].lock),
+            Point.fromHex(last_trustees_shuffled[column].shuffled[voteIndex].lock),
             g_to_trustees_keyshare,
-            RP.fromHex(partial),
+            Point.fromHex(partial),
             destringifyPartial(proof),
           ).then((result) => {
             set_validated_proofs({ column, email, result, type: 'UPDATE', voteIndex })
@@ -121,9 +121,9 @@ export const VotesToDecrypt = ({
         bluebird.props({
           ...acc,
           [column]: bluebird.map(last_trustees_shuffled[column].shuffled, async ({ lock }) => ({
-            partial: partial_decrypt(RP.fromHex(lock), BigInt(private_keyshare!)).toHex(),
+            partial: partial_decrypt(Point.fromHex(lock), BigInt(private_keyshare!)).toHex(),
             proof: stringifyPartial(
-              await generate_partial_decryption_proof(RP.fromHex(lock), BigInt(private_keyshare!)),
+              await generate_partial_decryption_proof(Point.fromHex(lock), BigInt(private_keyshare!)),
             ),
           })),
         }),

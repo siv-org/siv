@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 import { mapValues } from 'src/utils'
 
 import { api } from '../../api-helper'
@@ -53,7 +53,7 @@ export const MessagingKeys = ({ dispatch, state }: StateAndDispatch) => {
           Private key <i>y</i> = {y}
         </p>
         <p>
-          Public key <i>H</i> = G * y = {`${RP.BASE}`} * {y} ≡ {H}.
+          Public key <i>H</i> = G * y = {`${Point.BASE}`} * {y} ≡ {H}.
         </p>
       </PrivateBox>
       <ol>

@@ -1,4 +1,4 @@
-import { CURVE, pointToString, RP, stringToPoint } from 'src/crypto/curve'
+import { CURVE, Point, pointToString, stringToPoint } from 'src/crypto/curve'
 import { range } from 'src/utils'
 
 import { moduloLambda } from '../../crypto/lagrange'
@@ -16,11 +16,11 @@ export const CombinePartials = ({ state }: StateAndDispatch) => {
   const indices = range(1, partials.length + 1)
   const indices_as_bigs = indices.map((index) => [BigInt(index)])
   const lambdas = indices_as_bigs.map((_, index) => moduloLambda(index, indices_as_bigs, CURVE.l))
-  const combined = combine_partials(partials.map((p) => RP.fromHex(p as string)))
+  const combined = combine_partials(partials.map((p) => Point.fromHex(p as string)))
 
   // Repeating encryption code from 11...
   // const encrypted = big(threshold_public_key).modPow(big(randomizer), big_p).multiply(big(plaintext)).mod(big_p)
-  const encrypted = RP.fromHex(threshold_public_key).multiplyUnsafe(randomizer).add(stringToPoint(plaintext))
+  const encrypted = Point.fromHex(threshold_public_key).multiplyUnsafe(randomizer).add(stringToPoint(plaintext))
 
   const decrypted = encrypted.subtract(combined)
 

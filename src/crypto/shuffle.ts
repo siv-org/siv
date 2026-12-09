@@ -1,12 +1,12 @@
 /* eslint-disable no-redeclare */
-import { random_bigint, RP } from './curve'
+import { Point, random_bigint } from './curve'
 import { pick_random_bigint } from './pick-random-bigint'
 import { generate_shuffle_proof, Shuffle_Proof } from './shuffle-proof'
 
-export type Cipher = { encrypted: RP; lock: RP }
+export type Cipher = { encrypted: Point; lock: Point }
 
-export type Public_Key = RP
-const G = RP.BASE
+export type Public_Key = Point
+const G = Point.BASE
 
 /** Generates an array of all integers up to `size`, in a random order, using cryptographic randomness */
 export function build_permutation_array(size: number) {

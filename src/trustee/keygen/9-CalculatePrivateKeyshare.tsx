@@ -1,6 +1,6 @@
-import { CURVE } from '@noble/ed25519'
 import { sumBy } from 'lodash-es'
 import { useEffect } from 'react'
+import { CURVE } from 'src/crypto/curve'
 
 import { compute_keyshare } from '../../crypto/threshold-keygen'
 import { PrivateBox } from '../PrivateBox'

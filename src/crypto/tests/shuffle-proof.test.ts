@@ -1,7 +1,7 @@
 import bluebird from 'bluebird'
 import { expect, test } from 'bun:test'
 
-import { G, mod, random_bigint, RP, stringToPoint } from '../curve'
+import { G, mod, Point, random_bigint, stringToPoint } from '../curve'
 import { generate_key_pair } from '../generate-key-pair'
 import { pick_random_bigint } from '../pick-random-bigint'
 import { rename_to_c1_and_2, shuffleWithProof } from '../shuffle'
@@ -192,7 +192,7 @@ test('throws on missing or unsupported proof version', async () => {
   ).rejects.toThrow(/version/)
 })
 
-function random_elgamal_pairs(k: number, public_key: RP): SequencesOfPairs {
+function random_elgamal_pairs(k: number, public_key: Point): SequencesOfPairs {
   return [...new Array(k).keys()].map(() => {
     const r = random_bigint()
     const m = stringToPoint(pick_random_bigint(BigInt(10 ** 8)).toString())
@@ -200,7 +200,7 @@ function random_elgamal_pairs(k: number, public_key: RP): SequencesOfPairs {
   })
 }
 
-function shuffle(inputs: SequencesOfPairs, public_key: RP) {
+function shuffle(inputs: SequencesOfPairs, public_key: Point) {
   const options = [...new Array(inputs.length).keys()]
   const pi: number[] = []
   while (options.length) pi.push(options.splice(Math.floor(Math.random() * options.length), 1)[0])

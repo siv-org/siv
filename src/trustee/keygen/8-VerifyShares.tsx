@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { RP } from 'src/crypto/curve'
+import { Point } from 'src/crypto/curve'
 
 import { api } from '../../api-helper'
 import { is_received_share_valid } from '../../crypto/threshold-keygen'
@@ -33,7 +33,7 @@ export const VerifyShares = ({ dispatch, state }: StateAndDispatch) => {
         console.log(`Verifying share from ${email}...`)
 
         // Verify the share
-        verified[email] = is_received_share_valid(BigInt(decrypted_share), own_index + 1, commitments.map(RP.fromHex))
+        verified[email] = is_received_share_valid(BigInt(decrypted_share), own_index + 1, commitments.map(Point.fromHex))
       }
     })
 
