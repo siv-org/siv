@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { CURVE } from 'src/crypto/curve'
+import { CURVE_ORDER } from 'src/crypto/curve'
 
 import { pick_private_coefficients } from '../../crypto/threshold-keygen'
 import { PrivateBox } from '../PrivateBox'
@@ -49,7 +49,7 @@ export const PrivateCoefficients = ({ dispatch, state }: StateAndDispatch) => {
                   {index !== coeffs.length - 1 && ' + '}
                 </span>
               ))}{' '}
-              % {`${CURVE.l}`}
+              % {`${CURVE_ORDER}`}
             </p>
           )}
         </>

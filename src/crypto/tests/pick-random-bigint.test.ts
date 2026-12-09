@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { orderBy } from 'lodash'
 
-import { CURVE, random_bigint } from '../curve'
+import { CURVE_ORDER, random_bigint } from '../curve'
 import { pick_random_bigint } from '../pick-random-bigint'
 
 test('generates a number between 0 and max', () => {
@@ -16,7 +16,7 @@ test('generates a valid secret key for voter using secure source of randomness',
   const secret = random_bigint()
 
   expect(secret).toBeGreaterThan(BigInt(0))
-  expect(secret).toBeLessThan(CURVE.l)
+  expect(secret).toBeLessThan(CURVE_ORDER)
 })
 
 test('handles edge cases correctly', () => {

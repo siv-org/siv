@@ -1,4 +1,4 @@
-import { CURVE, Point, pointToString, stringToPoint } from 'src/crypto/curve'
+import { CURVE_ORDER, Point, pointToString, stringToPoint } from 'src/crypto/curve'
 import { range } from 'src/utils'
 
 import { moduloLambda } from '../../crypto/lagrange'
@@ -15,7 +15,7 @@ export const CombinePartials = ({ state }: StateAndDispatch) => {
 
   const indices = range(1, partials.length + 1)
   const indices_as_bigs = indices.map((index) => [BigInt(index)])
-  const lambdas = indices_as_bigs.map((_, index) => moduloLambda(index, indices_as_bigs, CURVE.l))
+  const lambdas = indices_as_bigs.map((_, index) => moduloLambda(index, indices_as_bigs, CURVE_ORDER))
   const combined = combine_partials(partials.map((p) => Point.fromHex(p as string)))
 
   // Repeating encryption code from 11...
@@ -43,7 +43,7 @@ export const CombinePartials = ({ state }: StateAndDispatch) => {
           &nbsp; = c[1]^a
         </code>
       </p>
-      <p>For our function, mod l = {`${CURVE.l}`}, these Lagrangians work out to:</p>
+      <p>For our function, mod l = {`${CURVE_ORDER}`}, these Lagrangians work out to:</p>
       <ol>
         {lambdas.map((l, index) => (
           <li key={index}>{`${l}`}</li>

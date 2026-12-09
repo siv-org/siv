@@ -1,7 +1,7 @@
 import bluebird from 'bluebird'
 import { keyBy, mapValues } from 'lodash-es'
 import { useEffect } from 'react'
-import { CURVE, Point, random_bigint } from 'src/crypto/curve'
+import { CURVE_ORDER, Point, random_bigint } from 'src/crypto/curve'
 
 import { api } from '../../api-helper'
 import { keygenEncrypt } from '../../crypto/keygen-encrypt'
@@ -106,7 +106,7 @@ export const SendPairwiseShares = ({ dispatch, state }: StateAndDispatch) => {
                   {term_index !== coeffs.length - 1 && ' + '}
                 </span>
               ))}{' '}
-              % {`${CURVE.l}`} ≡ {state.pairwise_shares_for ? state.pairwise_shares_for[email] : '[pending...]'}
+              % {`${CURVE_ORDER}`} ≡ {state.pairwise_shares_for ? state.pairwise_shares_for[email] : '[pending...]'}
             </li>
           ))}
         </ol>

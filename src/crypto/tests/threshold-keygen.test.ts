@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 import { mapValues, noop } from 'lodash'
 
-import { CURVE, G, Point, random_bigint, stringToPoint } from '../curve'
+import { CURVE_ORDER, G, Point, random_bigint, stringToPoint } from '../curve'
 import { decrypt } from '../decrypt'
 import { encrypt } from '../encrypt'
 import {
@@ -132,7 +132,7 @@ trustees.forEach(({ secrets_from }, index) => {
 test('can calculate own keyshare from incoming secrets', () => {
   trustees.forEach((trustee) => {
     expect(typeof trustee.keyshare, 'Keyshare is bigint').toBe('bigint')
-    expect(trustee.keyshare, 'Keyshare is less than l').toBeLessThan(CURVE.l)
+    expect(trustee.keyshare, 'Keyshare is less than l').toBeLessThan(CURVE_ORDER)
   })
 })
 log(toString(trustees))

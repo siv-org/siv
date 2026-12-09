@@ -5,9 +5,10 @@ import { randomBytes } from 'crypto'
 import { pick_random_bigint } from './pick-random-bigint'
 
 export { CURVE, RistrettoPoint as Point } from '@noble/ed25519'
+export const CURVE_ORDER = CURVE.l
 
-export const mod = (a: bigint, b = CURVE.l) => modular.mod(a, b)
-export const invert = (a: bigint, b = CURVE.l) => modular.invert(a, b)
+export const mod = (a: bigint, b = CURVE_ORDER) => modular.mod(a, b)
+export const invert = (a: bigint, b = CURVE_ORDER) => modular.invert(a, b)
 export const G = Point.BASE
 
 /** We have 32 bytes to start,
@@ -72,10 +73,10 @@ export const safePointToString = (point: Point): string => {
 }
 
 /** Give a cryptographically random bigint less than the group order `l` */
-export const random_bigint = (): bigint => pick_random_bigint(CURVE.l)
+export const random_bigint = (): bigint => pick_random_bigint(CURVE_ORDER)
 
 /** Sum up an array of bigints in mod */
-export const sum_bigints = (bigs: bigint[], modulo = CURVE.l): bigint =>
+export const sum_bigints = (bigs: bigint[], modulo = CURVE_ORDER): bigint =>
   bigs.reduce((memo, term) => mod(memo + term, modulo))
 
 /** Sum up an array of Points */

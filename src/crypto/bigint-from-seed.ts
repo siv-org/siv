@@ -1,9 +1,9 @@
 import { bytesToHex } from './bytes-to-hex'
-import { CURVE } from './curve'
+import { CURVE_ORDER } from './curve'
 import { sha256 } from './sha256'
 
 /** Deterministically generates a pseudorandom bigint less than `max`, from a seed string. */
-export async function bigint_from_seed(seed: string, max = CURVE.l): Promise<bigint> {
+export async function bigint_from_seed(seed: string, max = CURVE_ORDER): Promise<bigint> {
   /* This is intended for use in Fiat–Shamir transformations or deterministic PRNGs.
   It uses rejection sampling to avoid mod-bias.
 

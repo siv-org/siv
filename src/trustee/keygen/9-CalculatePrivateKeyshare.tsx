@@ -1,6 +1,6 @@
 import { sumBy } from 'lodash-es'
 import { useEffect } from 'react'
-import { CURVE } from 'src/crypto/curve'
+import { CURVE_ORDER } from 'src/crypto/curve'
 
 import { compute_keyshare } from '../../crypto/threshold-keygen'
 import { PrivateBox } from '../PrivateBox'
@@ -44,7 +44,7 @@ export const CalculatePrivateKeyshare = ({ dispatch, state }: StateAndDispatch) 
           {Object.keys(decrypted_shares_from)
             .map((email) => decrypted_shares_from[email])
             .join(' + ')}{' '}
-          % {`${CURVE.l}`} ≡ {private_keyshare}
+          % {`${CURVE_ORDER}`} ≡ {private_keyshare}
         </p>
       </PrivateBox>
     </>

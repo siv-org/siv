@@ -2,7 +2,7 @@ import { modPow } from 'bigint-mod-arith'
 
 import { bigint_from_seed } from './bigint-from-seed'
 import { bytesToHex } from './bytes-to-hex'
-import { CURVE, G, invert, mod, Point, random_bigint, sum_bigints, sum_points } from './curve'
+import { CURVE_ORDER, G, invert, mod, Point, random_bigint, sum_bigints, sum_points } from './curve'
 import { sha256 } from './sha256'
 
 export const SHUFFLE_PROOF_VERSION = 2 as const
@@ -273,7 +273,7 @@ async function generate_simple_shuffle_proof(
       product = mod(product * x_hats[i] * invert(y_hats[i]))
       multiplicand = product
     } else {
-      multiplicand = modPow(gamma, mod(BigInt(i - 2 * k)), CURVE.l)
+      multiplicand = modPow(gamma, mod(BigInt(i - 2 * k)), CURVE_ORDER)
     }
     return mod(theta + c * multiplicand)
   })

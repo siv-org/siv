@@ -1,4 +1,4 @@
-import { CURVE, Point } from 'src/crypto/curve'
+import { CURVE_ORDER, Point } from 'src/crypto/curve'
 
 import { State } from '../trustee-state'
 
@@ -17,7 +17,7 @@ export const Parameters = ({ state }: { state: State }) => {
       <p>Our prime order group is Ristretto255, derived from Curve25519.</p>
       <ul>
         <li>
-          Prime Order <i>l</i> = {`${CURVE.l}`} ({CURVE.l.toString(2).length} bits)
+          Prime Order <i>l</i> = {`${CURVE_ORDER}`} ({CURVE_ORDER.toString(2).length} bits)
         </li>
         <li>
           Generator <i>G</i> = {`${Point.BASE}`}

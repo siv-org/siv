@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { range } from 'lodash'
 
 import { bigint_from_seed } from '../bigint-from-seed'
-import { CURVE, G } from '../curve'
+import { CURVE_ORDER, G } from '../curve'
 
 test('Deterministically generate a pseudorandom integer less than `max`, from a given `seed` string.', async () => {
   // Make multiple versions
@@ -10,7 +10,7 @@ test('Deterministically generate a pseudorandom integer less than `max`, from a 
 
   // Between zero & max (zero inclusive)
   expect(bigints[0]).toBeGreaterThanOrEqual(BigInt(0))
-  expect(bigints[0]).toBeLessThan(CURVE.l)
+  expect(bigints[0]).toBeLessThan(CURVE_ORDER)
 
   // Determinism: Test all are the same value
   bigints.forEach((b) => {

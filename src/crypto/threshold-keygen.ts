@@ -7,7 +7,7 @@ import { range } from 'src/utils'
 
 import { AsyncReturnType } from './async-return-type'
 import { bigint_from_seed } from './bigint-from-seed'
-import { CURVE, G, mod, Point, random_bigint, sum_bigints, sum_points } from './curve'
+import { CURVE_ORDER, G, mod, Point, random_bigint, sum_bigints, sum_points } from './curve'
 import { moduloLambda } from './lagrange'
 
 /**
@@ -95,7 +95,7 @@ export const combine_partials = (partial_decrypts: Point[]) => {
   const indices = range(1, partial_decrypts.length + 1)
 
   const indices_as_bigs = indices.map((index) => [BigInt(index)])
-  const lambdas = indices_as_bigs.map((_, index) => moduloLambda(index, indices_as_bigs, CURVE.l))
+  const lambdas = indices_as_bigs.map((_, index) => moduloLambda(index, indices_as_bigs, CURVE_ORDER))
 
   const partials_to_lambdas = partial_decrypts.map((partial, index) => partial.multiply(lambdas[index]))
   return sum_points(partials_to_lambdas)
