@@ -22,7 +22,7 @@ export const Totals = (): JSX.Element => {
 
   return (
     <>
-      <div className={`mt-2 p-4 bg-white rounded-lg ${custom_box_shadow}`}>
+      <div className={`p-4 bg-white rounded-lg ${custom_box_shadow}`}>
         <div className="flex justify-between items-baseline">
           <h3 className="mt-0">{paper_totals ? 'Digital' : ''} Vote Totals:</h3>
           {last_decrypted_at && (

@@ -45,7 +45,7 @@ export const ElectionStatusPage = ({
 
               {/* View Ballot */}
               <a
-                className="text-sm font-normal inline-block p-1.5 -ml-1.5 text-black opacity-30 border rounded-lg transition duration-300 hover:opacity-100 hover:no-underline border-solid border-black/0 hover:border-black/30"
+                className="mb-2 text-sm font-normal inline-block p-1.5 -ml-1.5 text-black opacity-30 border rounded-lg transition duration-300 hover:opacity-100 hover:no-underline border-solid border-black/0 hover:border-black/30"
                 href={`./${election_id}/vote?auth=preview`}
                 rel="noreferrer"
                 target="_blank"
