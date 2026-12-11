@@ -16,10 +16,10 @@ export function Highlights() {
           style={{ boxShadow: '0 4px 40px -8px rgba(26,107,74,0.12), 0 0 0 1px rgba(26,107,74,0.04)' }}
         >
           <ScrollReveal className="mb-8 md:mb-12">
-            <p className="flex gap-2 items-center text-xs uppercase tracking-[0.15em] font-mono26 text-h26-muted">
+            <h2 className="flex gap-2 items-center text-xs font-normal uppercase tracking-[0.15em] font-mono26 text-h26-textSecondary">
               <Rss className="text-h26-green" size={16} />
               Highlights
-            </p>
+            </h2>
           </ScrollReveal>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6 lg:gap-7">
@@ -32,7 +32,7 @@ export function Highlights() {
 
           <ScrollReveal className="flex justify-end mt-10 md:mt-12" delay={HIGHLIGHTS.length * STAGGER_DELAY}>
             <a
-              className="inline-flex items-center gap-1 text-[0.8rem] text-h26-muted no-underline transition-colors duration-200 hover:text-h26-text"
+              className="inline-flex items-center gap-1 text-[0.8rem] text-h26-textSecondary no-underline transition-colors duration-200 hover:text-h26-text"
               href="https://blog.siv.org"
               rel="noreferrer"
               target="_blank"
