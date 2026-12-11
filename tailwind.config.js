@@ -17,7 +17,7 @@ module.exports = {
           border: 'rgba(0,0,0,0.06)',
           green: '#1a6b4a',
           greenHover: '#155a3e',
-          muted: '#999999',
+          muted: '#737373',
           text: '#1a1a1a',
           textSecondary: '#6b6b6b',
         },
