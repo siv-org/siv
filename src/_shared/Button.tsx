@@ -53,6 +53,7 @@ export const OnClickButton = forwardRef<HTMLAnchorElement, OnClickProps>(
   ): JSX.Element => (
     <>
       <a
+        aria-disabled={disabled}
         className={`${disabled ? 'disabled' : ''} ${className}`}
         id={id}
         onClick={() => {
