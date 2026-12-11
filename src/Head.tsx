@@ -1,4 +1,5 @@
 import _Head from 'next/head'
+import { useRouter } from 'next/router'
 
 export const Head = ({
   children = <></>,
@@ -14,6 +15,7 @@ export const Head = ({
   title: string
 }) => {
   const full_title = dropPrefix ? title : `SIV: ` + title
+  const { pathname } = useRouter()
 
   return (
     <_Head>
@@ -31,7 +33,14 @@ export const Head = ({
       <meta content="#2b5797" name="msapplication-TileColor" />
       <meta content="#ffffff" name="theme-color" />
 
-      <meta content="minimum-scale=1, initial-scale=1, width=device-width, user-scalable=no" name="viewport" />
+      {/* Installed /admin PWA wants no-zoom. All other pages (public, voter) allow pinch-to-zoom, for WCAG 1.4.4 */}
+      <meta
+        content={
+          'minimum-scale=1, initial-scale=1, width=device-width' +
+          (pathname.startsWith('/admin') ? ', user-scalable=no' : '')
+        }
+        name="viewport"
+      />
 
       {/* For Facebook & iMessage */}
       <meta content={image_preview_url} property="og:image" />
