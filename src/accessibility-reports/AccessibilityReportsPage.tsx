@@ -1,3 +1,5 @@
+/* Regenerate HTML/PDF under public/accessibility-reports/ via: bash src/accessibility-reports/generate-reports.sh */
+
 import { CheckCircle2, ExternalLink, FileDown, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { Head } from 'src/Head'
