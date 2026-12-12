@@ -43,6 +43,12 @@ for (const outcome of ['success', 'cancelled', 'rejected']) {
     cy.wait('@submit')
     cy.contains('a', 'Submitting...').should('have.attr', 'aria-disabled', 'true')
     cy.contains('h1', 'Cast Your Vote').should('be.visible')
+    cy.get('[aria-label="Amount for Proposal A"]')
+      .should('have.value', '10')
+      .then(($input) => {
+        const input = $input[0] as HTMLInputElement
+        expect(input.closest('[inert]')).not.to.eq(null)
+      })
     cy.window().should((win) => {
       const saved = JSON.parse(win.localStorage.getItem('voter-link-transition-test-link') || '{}')
       expect(saved.submitted_at).to.be.a('string')
@@ -57,6 +63,12 @@ for (const outcome of ['success', 'cancelled', 'rejected']) {
         'href',
         '/election/link-transition-test/auth?link=abcdef1234',
       )
+      cy.contains('a', 'Continue to the authentication step').then(($link) => {
+        const link = $link[0] as HTMLAnchorElement
+        expect(link.closest('[inert]')).to.eq(null)
+        link.focus()
+        expect(link.ownerDocument.activeElement).to.eq(link)
+      })
       cy.contains('a', /^Submit$/).should('not.exist')
     }
     cy.get('@submit.all').should('have.length', 1)

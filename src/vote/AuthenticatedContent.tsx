@@ -84,7 +84,9 @@ export const AuthenticatedContent = ({ auth, election_id }: { auth: string; elec
           <div className="fade-in">
             <Instructions {...{ election_id, state }} />
             <PrivacyProtectorsStatements {...{ state }} />
-            <Ballot dispatch={redirectingToAuth ? () => {} : dispatch} {...{ election_id, state }} />
+            <div {...{ inert: redirectingToAuth ? '' : undefined }}>
+              <Ballot {...{ dispatch, election_id, state }} />
+            </div>
             <SubmitButton {...{ auth, dispatch, election_id, setRedirectingToAuth, state }} />
           </div>
         </>
