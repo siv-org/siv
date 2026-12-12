@@ -52,7 +52,7 @@ for (const outcome of ['success', 'cancelled', 'rejected']) {
     if (outcome === 'success') {
       cy.contains('h1', 'One last step for your vote to count').should('be.visible')
     } else {
-      cy.contains('a', 'Continue to verification').should(
+      cy.contains('a', 'Continue to the authentication step').should(
         'have.attr',
         'href',
         '/election/link-transition-test/auth?link=abcdef1234',

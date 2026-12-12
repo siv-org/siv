@@ -69,17 +69,12 @@ export const SubmitButton = ({
       // If auth is `link`, persist link_auth then redirect to /auth page
       if (auth === 'link') {
         const { link_auth, visit_to_add_auth } = await response.json()
-        dispatch({ link_auth })
-        if (embed) {
-          // console.log('SIV submit button', link_auth, embed)
-          window.parent.postMessage({ link_auth }, embed)
-          dispatch({ submitted_at: new Date().toString() })
-        }
+        // ponytail: keep showing the ballot while auth opens; save the submitted vote even if the redirect fails.
+        if (visit_to_add_auth) setRedirectingToAuth(true)
+        dispatch({ link_auth, submitted_at: new Date().toString() })
+        if (embed) window.parent.postMessage({ link_auth }, embed)
 
         if (visit_to_add_auth) {
-          // ponytail: keep the ballot mounted during navigation; persist success even if navigation fails.
-          setRedirectingToAuth(true)
-          dispatch({ link_auth, submitted_at: new Date().toString() })
           setExpectedColumns(null)
           try {
             if (!(await router.push(visit_to_add_auth))) setAuthRedirectFailed(visit_to_add_auth)
@@ -88,9 +83,9 @@ export const SubmitButton = ({
           }
           return
         }
+      } else {
+        dispatch({ submitted_at: new Date().toString() })
       }
-
-      dispatch({ submitted_at: new Date().toString() })
       setExpectedColumns(null)
 
       // Scroll page to top
