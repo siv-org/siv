@@ -12,15 +12,18 @@ export const SubmitButton = ({
   auth,
   dispatch,
   election_id,
+  setRedirectingToAuth,
   state,
 }: {
   auth?: string
   dispatch: Dispatch<Record<string, string>>
   election_id?: string
+  setRedirectingToAuth: Dispatch<boolean>
   state: State
 }) => {
   const [buttonText, setButtonText] = useState('Submit')
   const [expectedColumns, setExpectedColumns] = useState<null | string[]>(null)
+  const [authRedirectFailed, setAuthRedirectFailed] = useState<null | string>(null)
   const { embed } = useRouter().query as { embed?: string }
 
   useEffect(() => {
@@ -73,7 +76,18 @@ export const SubmitButton = ({
           dispatch({ submitted_at: new Date().toString() })
         }
 
-        if (visit_to_add_auth) router.push(visit_to_add_auth)
+        if (visit_to_add_auth) {
+          // ponytail: keep the ballot mounted during navigation; persist success even if navigation fails.
+          setRedirectingToAuth(true)
+          dispatch({ link_auth, submitted_at: new Date().toString() })
+          setExpectedColumns(null)
+          try {
+            if (!(await router.push(visit_to_add_auth))) setAuthRedirectFailed(visit_to_add_auth)
+          } catch {
+            setAuthRedirectFailed(visit_to_add_auth)
+          }
+          return
+        }
       }
 
       dispatch({ submitted_at: new Date().toString() })
@@ -91,7 +105,15 @@ export const SubmitButton = ({
     election_id,
     embed,
     dispatch,
+    setRedirectingToAuth,
   ])
+
+  if (authRedirectFailed)
+    return (
+      <p className="text-right" role="status">
+        Vote submitted. <a href={authRedirectFailed}>Continue to the authentication step →</a>
+      </p>
+    )
 
   return (
     <>

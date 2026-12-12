@@ -1,6 +1,6 @@
 import Head from 'next/head'
 import { useRouter } from 'next/router'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { secretsMatch } from 'src/_shared/secretsMatch'
 import { generateVoterKeypair } from 'src/crypto/voter-key'
 
@@ -20,6 +20,7 @@ import { YourAuthToken } from './YourAuthToken'
 export const AuthenticatedContent = ({ auth, election_id }: { auth: string; election_id: string }): JSX.Element => {
   // Initialize local vote state on client
   const [state, dispatch] = useVoteState(`voter-${election_id}-${auth}`)
+  const [redirectingToAuth, setRedirectingToAuth] = useState(false)
   const router = useRouter()
   const link_auth_query = router.query.link_auth
   const wasAlreadySubmittedOnPageLoad = useRef(!!state.submitted_at && !!state.link_auth).current
@@ -62,7 +63,7 @@ export const AuthenticatedContent = ({ auth, election_id }: { auth: string; elec
   return (
     <>
       <DemoEmbedBridge {...{ election_id, submitted: !!state.submitted_at }} />
-      {state.submitted_at ? (
+      {state.submitted_at && !redirectingToAuth ? (
         hasCustomAuthFlow(election_id) ? (
           <CustomAuthFlow {...{ auth, election_id }} />
         ) : state.esignature_requested && !state.esigned_at ? (
@@ -83,8 +84,8 @@ export const AuthenticatedContent = ({ auth, election_id }: { auth: string; elec
           <div className="fade-in">
             <Instructions {...{ election_id, state }} />
             <PrivacyProtectorsStatements {...{ state }} />
-            <Ballot {...{ dispatch, election_id, state }} />
-            <SubmitButton {...{ auth, dispatch, election_id, state }} />
+            <Ballot dispatch={redirectingToAuth ? () => {} : dispatch} {...{ election_id, state }} />
+            <SubmitButton {...{ auth, dispatch, election_id, setRedirectingToAuth, state }} />
           </div>
         </>
       )}
