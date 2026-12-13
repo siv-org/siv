@@ -5,6 +5,7 @@ import { NoSsr } from 'src/_shared/NoSsr'
 
 import { MalwareCheck } from '../../malware-check/InitMalwareCheck'
 import { generateColumnNames } from '../generateColumnNames'
+import { isPreviewSubmission } from '../PreviewSubmissionScreen'
 import { State } from '../vote-state'
 import { DetailedEncryptionReceipt } from './DetailedEncryptionReceipt'
 import { EncryptedVote } from './EncryptedVote'
@@ -42,8 +43,8 @@ export function SubmittedScreen({
   return (
     <NoSsr>
       <UnverifiedEmailModal />
-      {voteAuth && <InvalidatedVoteMessage auth={voteAuth} {...{ state }} />}
-      <MissingAuthInfoBanner {...{ auth, election_id, state }} />
+      {voteAuth && !isPreviewSubmission(auth) && <InvalidatedVoteMessage auth={voteAuth} {...{ state }} />}
+      {!isPreviewSubmission(auth) && <MissingAuthInfoBanner {...{ auth, election_id, state }} />}
 
       {!disabledLinkToStatusPage.includes(election_id) && (
         <Link
