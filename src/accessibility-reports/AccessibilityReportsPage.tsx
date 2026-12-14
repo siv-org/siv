@@ -146,8 +146,13 @@ export function AccessibilityReportsPage() {
           ))}
         </div>
 
-        {/* Scope note */}
+        {/* Dates note */}
         <p className="mt-8 text-[0.82rem] leading-[1.7] text-h26-textSecondary">
+          Automated accessibility checks are run regularly. Linked reports are updated when scores or findings change.
+        </p>
+
+        {/* Scope note */}
+        <p className="mt-5 text-[0.82rem] leading-[1.7] text-h26-textSecondary">
           <strong className="font-medium text-h26-text">Scope note:</strong> Automated tools check programmatic WCAG 2.1
           AA criteria (contrast, semantic structure, labels, ARIA, viewport scaling). Manual keyboard / screen-reader
           testing and further voter-facing surfaces are ongoing.
