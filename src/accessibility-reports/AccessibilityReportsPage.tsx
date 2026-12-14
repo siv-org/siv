@@ -116,7 +116,7 @@ export function AccessibilityReportsPage() {
                         <Link className="underline text-inherit hover:text-h26-text" href={r.url}>
                           {r.urlLabel}
                         </Link>{' '}
-                        · Audited {meta.date}
+                        · Last audited: {meta.date}
                       </p>
                     </div>
 
