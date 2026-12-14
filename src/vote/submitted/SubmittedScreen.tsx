@@ -98,7 +98,7 @@ export function SubmittedScreen({
         anonymization.
       </p>
 
-      <p className="mt-3 text-xs opacity-70">
+      <p className="mt-3 text-xs">
         <a className="cursor-pointer" onClick={toggleEncryptionDetails}>
           {showEncryptionDetails ? '[-] Hide' : '[+] Show'} Encryption Details
         </a>

@@ -51,7 +51,6 @@ const SECTIONS: { reports: Report[]; title: string }[] = [
       {
         description: 'Post-submit confirmation screen (verification #, encryption receipt).',
         id: 'vote-submitted' as const,
-        note: 'Remaining gaps are de-emphasized secondary controls.',
         title: 'Vote Submitted',
         url: '/election/demo-shared-v4-plurality/vote?auth=preview-submission',
         urlLabel: 'siv.org/election/.../vote?auth=preview-submission',
