@@ -57,7 +57,7 @@ const SECTIONS: { reports: Report[]; title: string }[] = [
         urlLabel: 'siv.org/election/.../vote?auth=preview-submission',
       },
     ],
-    title: 'Voter-facing',
+    title: 'Voter experience',
   },
 ]
 
