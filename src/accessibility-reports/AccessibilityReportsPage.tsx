@@ -23,25 +23,6 @@ const SECTIONS: { reports: Report[]; title: string }[] = [
   {
     reports: [
       {
-        description: 'Public landing page and product overview.',
-        id: 'homepage' as const,
-        title: 'Homepage',
-        url: '/',
-        urlLabel: 'siv.org',
-      },
-      {
-        description: 'Interactive end-to-end demo container covering invite, vote, and verification.',
-        id: 'demo' as const,
-        title: 'Interactive Demo',
-        url: '/demo',
-        urlLabel: 'siv.org/demo',
-      },
-    ],
-    title: 'Public pages',
-  },
-  {
-    reports: [
-      {
         description: 'Ballot marking screen (plurality demo election).',
         id: 'vote' as const,
         title: 'Voter Ballot',
@@ -57,6 +38,25 @@ const SECTIONS: { reports: Report[]; title: string }[] = [
       },
     ],
     title: 'Voter experience',
+  },
+  {
+    reports: [
+      {
+        description: 'Public landing page and product overview.',
+        id: 'homepage' as const,
+        title: 'Homepage',
+        url: '/',
+        urlLabel: 'siv.org',
+      },
+      {
+        description: 'Interactive end-to-end demo container covering invite, vote, and verification.',
+        id: 'demo' as const,
+        title: 'Interactive Demo',
+        url: '/demo',
+        urlLabel: 'siv.org/demo',
+      },
+    ],
+    title: 'Public pages',
   },
 ]
 
