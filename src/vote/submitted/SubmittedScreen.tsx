@@ -53,7 +53,7 @@ export function SubmittedScreen({
           href="/election/[election_id]"
           target="_blank"
         >
-          <img className="relative top-px mr-[7px] opacity-80" src="/vote/externallinkicon.jpg" width="15px" />
+          <img alt="" className="relative top-px mr-[7px] opacity-80" src="/vote/externallinkicon.jpg" width="15px" />
           Click here to visit the Election Status page.
         </Link>
       )}
@@ -81,7 +81,7 @@ export function SubmittedScreen({
       <h3 className="mt-16">How your vote was submitted:</h3>
 
       <p>
-        <img className="relative top-[3px] mr-[7px] opacity-80" src="/vote/lock.png" width="12px" />
+        <img alt="" className="relative top-[3px] mr-[7px] opacity-80" src="/vote/lock.png" width="12px" />
         To protect your privacy, your vote was encrypted before submission:
       </p>
 
