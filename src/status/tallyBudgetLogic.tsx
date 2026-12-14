@@ -92,7 +92,9 @@ export function BudgetsAveraged({
 
   return (
     <tr className="border-0 border-b-2 border-solid border-blue-900/20">
-      <td className="italic opacity-70">Avg</td>
+      <th className="font-normal italic opacity-70" scope="row">
+        Avg
+      </th>
       <td></td>
       {columns.map((col, colIndex) => (
         <td className="text-center" key={col}>
