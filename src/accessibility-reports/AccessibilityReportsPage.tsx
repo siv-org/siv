@@ -45,7 +45,7 @@ const SECTIONS: { reports: Report[]; title: string }[] = [
         description: 'Ballot marking screen (plurality demo election).',
         id: 'vote' as const,
         title: 'Voter Ballot',
-        url: '/demo',
+        url: '/election/demo-shared-v4-plurality/vote?auth=preview',
         urlLabel: 'siv.org/election/.../vote',
       },
       {
