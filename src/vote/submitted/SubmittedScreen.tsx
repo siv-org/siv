@@ -69,7 +69,7 @@ export function SubmittedScreen({
 
       <UnlockedVote {...{ columns, state }} />
 
-      <p className="text-xs opacity-60">
+      <p className="text-xs opacity-[0.62]">
         This secret <em>Verification #</em> is a random number, generated and encrypted on your own device.
         <br />
         No one else can possibly know it.
@@ -87,7 +87,7 @@ export function SubmittedScreen({
 
       <EncryptedVote {...{ auth, columns, state }} />
 
-      <p className="text-xs opacity-60">
+      <p className="text-xs opacity-[0.62]">
         Its contents will only be unlocked after the election closes and all votes have been shuffled for safe
         anonymization.
       </p>
