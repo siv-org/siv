@@ -61,7 +61,13 @@ export function SubmittedScreen({
       <h2 className="my-[1.17em] text-[1.17em]">How to verify your vote:</h2>
       <p>
         Once the election closes and votes are unlocked, you can find yours on the{' '}
-        <Link as={`/election/${election_id}`} href="/election/[election_id]" style={{ color: 'black' }} target="_blank">
+        <Link
+          as={`/election/${election_id}`}
+          className="font-semibold"
+          href="/election/[election_id]"
+          style={{ color: '#333' }}
+          target="_blank"
+        >
           Election Status page
         </Link>{' '}
         using its <em>Verification #</em>:
