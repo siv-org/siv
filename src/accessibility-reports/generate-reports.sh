@@ -57,6 +57,7 @@ run_one() {
 run_one homepage "$BASE/"
 run_one demo "$BASE/demo"
 run_one vote "$BASE/election/demo-shared-v4-plurality/vote?auth=${AUTH}&demo=1"
+run_one vote-submitted "$BASE/election/demo-shared-v4-plurality/vote?auth=preview-submission"
 
 node -e '
 const scores = JSON.parse(process.argv[1])
