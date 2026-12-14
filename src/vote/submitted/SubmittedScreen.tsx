@@ -58,7 +58,7 @@ export function SubmittedScreen({
         </Link>
       )}
 
-      <h3>How to verify your vote:</h3>
+      <h2 className="my-[1.17em] text-[1.17em]">How to verify your vote:</h2>
       <p>
         Once the election closes and votes are unlocked, you can find yours on the{' '}
         <Link as={`/election/${election_id}`} href="/election/[election_id]" style={{ color: 'black' }} target="_blank">
@@ -78,7 +78,7 @@ export function SubmittedScreen({
       {voteAuth && <MalwareCheck auth={voteAuth} {...{ dispatch, election_id, state }} />}
 
       {/* Encryption */}
-      <h3 className="mt-16">How your vote was submitted:</h3>
+      <h2 className="mt-16 mb-[1.17em] text-[1.17em]">How your vote was submitted:</h2>
 
       <p>
         <img alt="" className="relative top-[3px] mr-[7px] opacity-80" src="/vote/lock.png" width="12px" />
@@ -100,7 +100,7 @@ export function SubmittedScreen({
 
       {showEncryptionDetails && (
         <>
-          <h4>Encryption Receipt:</h4>
+          <h3 className="my-[1.33em] text-[1em]">Encryption Receipt:</h3>
 
           <DetailedEncryptionReceipt {...{ auth, election_id, state }} />
         </>
