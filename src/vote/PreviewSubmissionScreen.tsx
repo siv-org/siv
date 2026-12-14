@@ -60,14 +60,16 @@ function PreviewSubmissionNotice() {
 }
 
 function usePreviewSubmissionSeed(state: State, dispatch: Dispatch<Record<string, string>>) {
-  useEffect(() => {
-    if (!state.ballot_design?.length || !state.public_key) return
-    if (state.submitted_at) return
+  // Count, not object ref (since vote-state can mutate .encrypted in place)
+  const encCount = Object.keys(state.encrypted || {}).length
 
+  useEffect(() => {
     // 1) Normal encrypt-selection path
-    if (!Object.keys(state.encrypted || {}).length) return dispatch(buildPreviewPlaintext(state.ballot_design))
+    if (!state.ballot_design?.length || !state.public_key) return
+    if (!encCount) return dispatch(buildPreviewPlaintext(state.ballot_design))
 
     // 2) Mark submitted once ciphertext exists
+    if (state.submitted_at) return
     dispatch({ submitted_at: new Date('2026-01-15T16:00:00Z') } as never) // arbitrary fixed date
-  }, [dispatch, state.ballot_design, state.encrypted, state.public_key, state.submitted_at])
+  }, [dispatch, encCount, state.ballot_design, state.public_key, state.submitted_at])
 }
