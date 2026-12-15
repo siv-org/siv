@@ -14,6 +14,7 @@ import { SetPrivacyProtectors } from './PrivacyPage/SetPrivacyProtectors'
 import { ProFeature } from './ProFeature'
 import { Sidebar } from './Sidebar'
 import { usePusher } from './usePusher'
+import { VerifyEmailBanner } from './VerifyEmailBanner'
 import { AddVoters } from './Voters/AddVoters'
 
 export const AdminPage = (): JSX.Element => {
@@ -29,6 +30,7 @@ export const AdminPage = (): JSX.Element => {
       <Head title="Create new election" />
 
       <HeaderBar />
+      <VerifyEmailBanner />
       <main className="flex w-full">
         <Sidebar />
         <div

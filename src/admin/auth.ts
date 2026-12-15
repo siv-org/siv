@@ -21,7 +21,7 @@ export async function checkLoginCode({
   router: NextRouter
 }) {
   // Ask backend if login code is valid
-  const response = await api('admin-check-login-code', { code, email })
+  const response = await api('admin-account/check-login-code', { code, email })
 
   // Passed! Set session JWT cookie
   if (response.status === 200) {
@@ -87,7 +87,7 @@ export function useUser() {
 
 async function logout() {
   // Delete cookie
-  await fetch('/api/admin-logout')
+  await fetch('/api/admin-account/logout')
   Router.push('/login')
 
   // Invalidate jwt cache
