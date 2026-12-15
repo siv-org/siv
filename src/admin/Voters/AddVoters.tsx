@@ -31,18 +31,19 @@ export const AddVoters = () => {
       <ToggleShareableLink />
       {!isFree && <RequestEsignatures />}
       <StopAcceptingVotes />
-      <PublishWhosVoted />
-      {isFree && (
-        <>
-          <ProFeature title="Voter lists and email invitations">
-            Add a voter list and send personalized invitations with a unique link for each voter.
-          </ProFeature>
-          {/* <ProFeature title="Drawn Signatures">
-            Ask voters to draw a signature on their device before submitting, then review each one before counting.
-          </ProFeature> */}
-        </>
-      )}
+      {!isFree && <PublishWhosVoted />}
       <ExistingVoters />
+      {isFree && (
+        <div className="pt-8">
+          <ProFeature title="Additional Authentication Options">
+            <div className="opacity-70" {...{ inert: '' }}>
+              <EmailInvitations />
+              <RequestEsignatures />
+              <PublishWhosVoted />
+            </div>
+          </ProFeature>
+        </div>
+      )}
     </div>
   )
 }
@@ -52,7 +53,7 @@ const EmailInvitations = () => {
   const [removedDuplicates, setRemovedDuplicates] = useState<string[]>([])
   const [showUpload, setShowUpload] = useState(false)
   const { election_id } = useStored()
-  const { user } = useUser()
+  const { isFree, user } = useUser()
   const uploadVoterRollAllowed = useHashedEmailAccess(user?.email, voterRollUploadAllowlist)
 
   return (
@@ -63,7 +64,7 @@ const EmailInvitations = () => {
       {/* Row for Upload & Save */}
       <div className="flex gap-3 justify-between items-center min-h-[74px]">
         {/* Upload button */}
-        {!uploadVoterRollAllowed ? (
+        {!isFree && !uploadVoterRollAllowed ? (
           <div /> // Blank, to keep Save btn on right
         ) : (
           <button

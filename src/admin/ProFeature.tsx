@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { api } from '../api-helper'
 import { useUser } from './auth'
 
-export const ProFeature = ({ children, title }: { children: string; title: string }) => {
+export const ProFeature = ({ children, title }: { children: React.ReactNode; title: string }) => {
   const { user } = useUser()
 
   return (
@@ -36,7 +36,7 @@ export const ProFeature = ({ children, title }: { children: string; title: strin
           Pro feature
         </Link>
       </div>
-      <p className="mt-1 mb-0 text-pretty">{children}</p>
+      <div className="mt-1 text-pretty">{children}</div>
     </section>
   )
 }

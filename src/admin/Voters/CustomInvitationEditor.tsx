@@ -36,7 +36,7 @@ const ToolbarButton = ({
 
 export const CustomInvitationEditor = () => {
   const { custom_invitation_text, election_id } = useStored()
-  const { user } = useUser()
+  const { isFree, user } = useUser()
   const [isExpanded, setIsExpanded] = useState(false)
   const [content, setContent] = useState('')
   const [saved, setSaved] = useState(false)
@@ -54,7 +54,7 @@ export const CustomInvitationEditor = () => {
   // Auto-save functionality
   useEffect(() => {
     setSaved(false)
-    if (!election_id) return
+    if (isFree || !election_id) return
     if (content === custom_invitation_text) return
 
     const timer = setTimeout(async () => {
@@ -75,7 +75,7 @@ export const CustomInvitationEditor = () => {
     }, 1000)
 
     return () => clearTimeout(timer)
-  }, [content, election_id, custom_invitation_text])
+  }, [content, election_id, custom_invitation_text, isFree])
 
   const insertMarkdown = (before: string, after: string = '', placeholder: string = '') => {
     const textarea = textareaRef.current
@@ -99,7 +99,7 @@ export const CustomInvitationEditor = () => {
   }
 
   const hasFeatureAccess = useHashedEmailAccess(user?.email, customInvitationAllowlist)
-  if (!hasFeatureAccess) return null
+  if (!isFree && !hasFeatureAccess) return null
 
   return (
     <div className="mb-6">
