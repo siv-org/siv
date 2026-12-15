@@ -76,6 +76,8 @@ export function useUser() {
   const loggedOut = error && error.status === 401
 
   return {
+    // ponytail: Preview Free for everyone until the backend merge. Then use data?.plan === 'free'.
+    isFree: true,
     loading,
     loggedOut,
     mutate,
