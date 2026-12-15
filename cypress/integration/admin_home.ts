@@ -28,6 +28,9 @@ describe('Community admin home', () => {
     cy.intercept('GET', '/api/admin-elections-count', { archived_count: 0, election_count: 0 }).as('empty')
     cy.visit('/admin')
     cy.wait('@empty')
+    cy.contains('a[href="/admin/conventions"]', 'Your Conventions').should('exist')
+    cy.contains('Upgrade to Pro').should('not.exist')
+    cy.contains('Verify your email').should('not.exist')
     cy.get('#election-title').should('be.visible')
     cy.contains('button', 'Your ballots').should('not.exist')
     cy.intercept('GET', '/api/admin-elections-count', { archived_count: 1, election_count: 0 })
@@ -36,13 +39,19 @@ describe('Community admin home', () => {
   })
 
   it('keeps ballots collapsed, shows locked Conventions, and preserves titles on failure', () => {
-    cy.intercept('GET', '/api/validate-admin-jwt', { email: 'test@example.com', name: 'Ariana', valid: true })
+    cy.intercept('GET', '/api/validate-admin-jwt', {
+      email: 'test@example.com',
+      name: 'Ariana',
+      plan: 'free',
+      valid: true,
+    })
     cy.intercept('GET', '/api/admin-elections-count', { election_count: 1 })
     cy.intercept('GET', '/api/admin-all-elections', {
       elections: [{ created_at: { _seconds: 1700000000 }, election_title: 'Existing ballot', id: '123' }],
     })
     cy.intercept('POST', '/api/create-election', { body: { error: 'Test failure' }, statusCode: 500 }).as('create')
     cy.visit('/admin')
+    cy.contains('Verify your email').should('be.visible')
     cy.get('header a[href="/admin"] img[alt="SIV"]').should('be.visible')
     cy.contains('Existing ballot').should('not.exist')
     cy.contains('button', 'Your ballots').should('have.attr', 'aria-expanded', 'false').click()
@@ -50,10 +59,7 @@ describe('Community admin home', () => {
     cy.contains('button', 'Your ballots').should('have.attr', 'aria-expanded', 'true').click()
     cy.contains('h2', 'In-Person Conventions').contains('Pro feature').should('be.visible')
     cy.get('a[href="/admin/conventions"]').should('not.exist')
-    cy.contains('section a', 'Upgrade')
-      .should('be.visible')
-      .and('have.attr', 'href')
-      .and('match', /^mailto:help@siv\.org/)
+    cy.contains('section a', 'Upgrade').should('have.attr', 'href', '/admin/upgrade?from=In-Person%20Conventions')
     cy.get('#election-title-save').should('be.disabled')
     cy.get('#election-title').type('  Community election  ')
     cy.get('#election-title-save').should('have.css', 'background-color', 'rgb(26, 107, 74)')
@@ -66,11 +72,7 @@ describe('Community admin home', () => {
     cy.get('#election-title-save').should('be.visible')
     cy.document().then((doc) => expect(doc.documentElement.scrollWidth).to.be.at.most(375))
     cy.screenshot('community-admin-mobile', { capture: 'fullPage' })
-    cy.contains('nav a', 'Upgrade to Pro').should(
-      'have.attr',
-      'href',
-      'mailto:help@siv.org?subject=SIV%20Pro%20upgrade',
-    )
+    cy.contains('nav a', 'Upgrade to Pro').should('have.attr', 'href', '/admin/upgrade')
     cy.contains('section a', 'Upgrade').scrollIntoView().should('be.visible')
     cy.contains('section', 'In-Person Conventions').screenshot('conventions-mobile')
     for (const width of [375, 532]) {

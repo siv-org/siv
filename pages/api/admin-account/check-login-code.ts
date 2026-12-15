@@ -2,14 +2,16 @@ import Cookies from 'cookies'
 import jwt from 'jsonwebtoken'
 import { NextApiRequest, NextApiResponse } from 'next'
 
-import { cookie_name } from '../../src/admin/auth'
-import { firebase, pushover } from './_services'
+import { cookie_name } from '../../../src/admin/auth'
+import { firebase, pushover } from '../_services'
 
 const { JWT_SECRET } = process.env
 
 export type JWT_Payload = {
   email: string
+  email_verified_at?: unknown // Missing = unverified free OR legacy JWTs
   name: string
+  plan?: string // Missing = grandfathered Pro
 }
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
@@ -34,7 +36,8 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       // Has login code expired?
       if (minutes_since > 60) return res.status(412).send({ error: 'Expired login code' })
 
-      setJWT({ email, name: admin?.data()?.name, req, res })
+      const { email_verified_at, name, plan } = admin.data() || {}
+      setJWT({ email, email_verified_at, name, plan, req, res })
 
       return res.status(200).send({ message: 'Success! Setting jwt cookie.' })
     }
@@ -47,18 +50,22 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
 
 export function setJWT({
   email,
+  email_verified_at,
   name = 'MissingName',
+  plan,
   req,
   res,
 }: {
   email: string
+  email_verified_at?: unknown
   name?: string
+  plan?: string
   req: NextApiRequest
   res: NextApiResponse
 }) {
   if (!JWT_SECRET) return res.status(501).send({ error: `Missing process.env JWT_SECRET` })
 
-  const payload: JWT_Payload = { email, name }
+  const payload: JWT_Payload = { email, email_verified_at, name, plan }
 
   // Set authentication cookie
   const cookies = new Cookies(req, res)

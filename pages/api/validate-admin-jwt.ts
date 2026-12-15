@@ -4,7 +4,7 @@ import { NextApiRequest, NextApiResponse } from 'next'
 
 import { cookie_name } from '../../src/admin/auth'
 import { firebase, pushover } from './_services'
-import { JWT_Payload } from './admin-check-login-code'
+import { JWT_Payload } from './admin-account/check-login-code'
 
 const { JWT_SECRET } = process.env
 

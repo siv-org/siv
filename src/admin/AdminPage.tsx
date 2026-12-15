@@ -9,12 +9,14 @@ import { HeaderBar } from './HeaderBar'
 import { MarkedBallots } from './MarkedBallots/MarkedBallots'
 import { MobileMenu } from './MobileMenu'
 import { SetPrivacyProtectors } from './PrivacyPage/SetPrivacyProtectors'
+import { ProFeature } from './ProFeature'
 import { Sidebar } from './Sidebar'
 import { usePusher } from './usePusher'
+import { VerifyEmailBanner } from './VerifyEmailBanner'
 import { AddVoters } from './Voters/AddVoters'
 
 export const AdminPage = (): JSX.Element => {
-  const { loading, loggedOut } = useUser()
+  const { isFree, loading, loggedOut } = useUser()
   const { election_id, section } = useRouter().query
 
   useLoginRequired(loggedOut)
@@ -25,8 +27,6 @@ export const AdminPage = (): JSX.Element => {
     <>
       <Head title="Create new election" />
 
-      {/* ponytail: Important - All admins see Community on the dashboard. Once the backend exposes the account plan,
-          update this to match account plan */}
       <HeaderBar community={!election_id} />
       <main className="flex w-full">
         {election_id && <Sidebar />}
@@ -36,12 +36,21 @@ export const AdminPage = (): JSX.Element => {
           }`}
           id="main-content"
         >
-          {election_id ? <MobileMenu /> : <AdminHome />}
+          <VerifyEmailBanner />
+          {election_id ? <MobileMenu /> : <AdminHome isFree={isFree} />}
 
           {section === 'privacy' && <SetPrivacyProtectors />}
           {section === 'ballot-design' && <BallotDesign />}
           {section === 'voters' && <AddVoters />}
-          {section === 'marked-ballots' && <MarkedBallots />}
+          {section === 'marked-ballots' &&
+            (isFree ? (
+              <ProFeature plan="Government" title="Marked Ballots">
+                Turn digital votes into printable paper ballots. Preview individual marked ballots and download them all
+                as a single PDF for printing or auditing.
+              </ProFeature>
+            ) : (
+              <MarkedBallots />
+            ))}
         </div>
       </main>
       <GlobalCSS />

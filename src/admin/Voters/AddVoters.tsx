@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { api } from '../../api-helper'
 import { useUser } from '../auth'
+import { ProFeature } from '../ProFeature'
 import { SaveButton } from '../SaveButton'
 import { useHashedEmailAccess } from '../useHashedEmailAccess'
 import { revalidate, useStored } from '../useStored'
@@ -20,24 +21,50 @@ import { UploadVoterRollPanel } from './UploadVoterRollPanel'
 import { VoterRollUploadsTable } from './VoterRollUploadsTable'
 
 export const AddVoters = () => {
-  const [new_voters, set_new_voters] = useState('')
-  const [removedDuplicates, setRemovedDuplicates] = useState<string[]>([])
-  const [showUpload, setShowUpload] = useState(false)
-  const { election_id } = useStored()
-  const { user } = useUser()
-  const uploadVoterRollAllowed = useHashedEmailAccess(user?.email, voterRollUploadAllowlist)
+  const { isFree } = useUser()
 
   return (
     <div className="max-w-[50rem]">
       <PrivacyProtectorsWarning />
       <h2 className="hidden sm:block">Voters</h2>
+      {!isFree && <EmailInvitations />}
+      <ToggleShareableLink />
+      {!isFree && <RequestEsignatures />}
+      <StopAcceptingVotes />
+      {!isFree && <PublishWhosVoted />}
+      <ExistingVoters />
+      {isFree && (
+        <div className="pt-8">
+          <ProFeature title="Additional Authentication Options">
+            <div className="opacity-70" {...{ inert: '' }}>
+              <EmailInvitations />
+              <RequestEsignatures />
+              <PublishWhosVoted />
+            </div>
+          </ProFeature>
+        </div>
+      )}
+    </div>
+  )
+}
+
+const EmailInvitations = () => {
+  const [new_voters, set_new_voters] = useState('')
+  const [removedDuplicates, setRemovedDuplicates] = useState<string[]>([])
+  const [showUpload, setShowUpload] = useState(false)
+  const { election_id } = useStored()
+  const { isFree, user } = useUser()
+  const uploadVoterRollAllowed = useHashedEmailAccess(user?.email, voterRollUploadAllowlist)
+
+  return (
+    <>
       <h4>Add new voters by email address:</h4>
       <AddVoterTextarea state={new_voters} update={set_new_voters} />
 
       {/* Row for Upload & Save */}
       <div className="flex gap-3 justify-between items-center min-h-[74px]">
         {/* Upload button */}
-        {!uploadVoterRollAllowed ? (
+        {!isFree && !uploadVoterRollAllowed ? (
           <div /> // Blank, to keep Save btn on right
         ) : (
           <button
@@ -83,13 +110,7 @@ export const AddVoters = () => {
 
       <CustomEmailHeaderbar />
       <CustomInvitationEditor />
-
-      <ToggleShareableLink />
-      <RequestEsignatures />
-      <StopAcceptingVotes />
-      <PublishWhosVoted />
-      <ExistingVoters />
-    </div>
+    </>
   )
 }
 

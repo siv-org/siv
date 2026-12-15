@@ -1,7 +1,7 @@
 import Cookies from 'cookies'
 import { NextApiRequest, NextApiResponse } from 'next'
 
-import { cookie_name } from '../../src/admin/auth'
+import { cookie_name } from '../../../src/admin/auth'
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
   // Overwrite authentication cookie

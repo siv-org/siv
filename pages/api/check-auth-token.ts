@@ -4,6 +4,7 @@ import { format } from 'timeago.js'
 
 import { firebase, pushover } from './_services'
 import { withApiErrorLogs } from './_with-api-error-logs'
+import { FREE_VOTE_CAP_MESSAGE, isOverFreeVoteCap } from './election/is-over-free-vote-cap'
 
 export default withApiErrorLogs(async (req: NextApiRequest, res: NextApiResponse) => {
   const { auth, election_id } = req.body
@@ -45,8 +46,12 @@ export async function validateAuthToken(
 
   // Is this auth=link?
   if (auth === 'link') {
-    if (electionData?.voter_applications_allowed) return pass('link_active')
-    return fail('The election admin turned off voting via public link.')
+    if (!electionData?.voter_applications_allowed) return fail('The election admin turned off voting via public link.')
+
+    // Cap free plan votes at limit
+    if (await isOverFreeVoteCap(electionData || {}, electionDoc)) return fail(FREE_VOTE_CAP_MESSAGE)
+
+    return pass('link_active')
   }
 
   // Is there a voter w/ this Auth Token?

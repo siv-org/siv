@@ -19,7 +19,7 @@ export const EnterLoginCodePage = () => {
 
   function handleExpired() {
     setError('This login code has expired. Sending you another...')
-    api('admin-login', { email })
+    api('admin-account/login', { email })
   }
   const resetURL = () => router.replace(`${window.location.pathname}?email=${email}`)
 
@@ -31,7 +31,7 @@ export const EnterLoginCodePage = () => {
     }
     if (invalid) {
       setError('This login link appears invalid. Sending you another...')
-      api('admin-login', { email })
+      api('admin-account/login', { email })
       resetURL()
     }
   }, [expired, invalid])

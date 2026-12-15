@@ -38,26 +38,28 @@ export const ExistingVoters = () => {
   return (
     <>
       {/* Group around Accepted Voters table */}
-      <div className="pt-3 pb-1 pl-4 mt-8 -ml-4 rounded shadow-md bg-blue-200/40">
-        <UnlockedStatus />
-        <StrengthenedCounts />
-        <div className="pr-4">
-          <TopBarButtons
-            {...{
-              checked,
-              clear_checked: () => set_checked(new Array(valid_voters?.length).fill(false)),
-              num_approved,
-              num_voted,
-            }}
+      {!!valid_voters?.length && (
+        <div className="pt-3 pb-1 pl-4 mt-8 -ml-4 rounded shadow-md bg-blue-200/40">
+          <UnlockedStatus />
+          <StrengthenedCounts />
+          <div className="pr-4">
+            <TopBarButtons
+              {...{
+                checked,
+                clear_checked: () => set_checked(new Array(valid_voters?.length).fill(false)),
+                num_approved,
+                num_voted,
+              }}
+            />
+          </div>
+
+          <NumVotedRow
+            {...{ hide_approved, hide_voted, num_approved, num_voted, toggle_hide_approved, toggle_hide_voted }}
           />
+
+          <ValidVotersTable {...{ checked, hide_approved, hide_voted, num_voted, set_checked }} />
         </div>
-
-        <NumVotedRow
-          {...{ hide_approved, hide_voted, num_approved, num_voted, toggle_hide_approved, toggle_hide_voted }}
-        />
-
-        <ValidVotersTable {...{ checked, hide_approved, hide_voted, num_voted, set_checked }} />
-      </div>
+      )}
 
       <VotesAwaitingApprovalTable />
 

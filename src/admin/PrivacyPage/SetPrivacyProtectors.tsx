@@ -1,9 +1,12 @@
 import { EditOutlined, ExportOutlined } from '@ant-design/icons'
 import { TextField } from '@mui/material'
 import { validate as validateEmail } from 'email-validator'
+import { FileLock, Shield } from 'lucide-react'
 import { useState } from 'react'
 
 import { api } from '../../api-helper'
+import { useUser } from '../auth'
+import { ProFeature } from '../ProFeature'
 import { SaveButton } from '../SaveButton'
 import { revalidate, useStored } from '../useStored'
 import { DeliveriesAndFailures } from '../Voters/DeliveriesAndFailures'
@@ -14,6 +17,49 @@ export type Trustee = { email: string; error?: string; name?: string }
 const admin_email = 'admin@siv.org'
 
 export const SetPrivacyProtectors = () => {
+  const { isFree } = useUser()
+  return isFree ? <FreePlanPrivacy /> : <PrivacyProtectorSetup />
+}
+
+const FreePlanPrivacy = () => (
+  <div className="max-w-[50rem]">
+    <h2 className="hidden sm:block">Privacy</h2>
+    <div className="pb-1 leading-6 text-neutral-600">
+      <p className="m-0 flex gap-3">
+        <FileLock aria-hidden="true" className="mt-0.5 shrink-0 text-h26-blue" size={19} />
+        <span>
+          <strong className="block font-medium text-neutral-900">Each voter’s choices are private.</strong>
+          Neither election administrators nor other voters can see who voted for what.
+        </span>
+      </p>
+    </div>
+    <FreeEncryptionAddress />
+    <ProFeature title="Privacy Protectors">
+      Add an extra layer of privacy by inviting independent people to participate in the vote anonymization ceremony,
+      unlock results together, and receive cryptographic proofs of vote privacy.
+    </ProFeature>
+  </div>
+)
+
+const FreeEncryptionAddress = () => {
+  const { threshold_public_key: address } = useStored()
+  if (!address) return null
+
+  return (
+    <section className="mt-4 flex items-start gap-3">
+      <Shield aria-hidden="true" className="mt-0.5 shrink-0 text-h26-green" size={19}>
+        <circle cx="12" cy="10" r="1.5" />
+        <path d="M12 12v3" />
+      </Shield>
+      <div className="min-w-0">
+        <h3 className="m-0 text-sm font-medium leading-6">Election Unlocking Key created, for encryption address:</h3>
+        <code className="block mt-1 select-all break-all text-xs leading-5">{address}</code>
+      </div>
+    </section>
+  )
+}
+
+const PrivacyProtectorSetup = () => {
   const { election_id, election_manager, threshold_public_key, trustees } = useStored()
   const [new_trustees, set_new_trustees] = useState<Trustee[]>([{ email: '' }])
 

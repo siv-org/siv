@@ -1,4 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next'
+import { isProAdmin } from 'src/admin/isProAdmin'
 import { voter_roll_extensions } from 'src/admin/Voters/UploadVoterRollPanel'
 
 import { saveAdminFileUpload } from '../../../_admin-file-upload'
@@ -14,6 +15,9 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   const { election_id } = req.query as { election_id: string }
   const jwt = await checkJwtOwnsElection(req, res, election_id)
   if (!jwt.valid) return
+
+  // Pro feature check
+  if (!isProAdmin(jwt)) return res.status(402).json({ error: 'Voter roll upload requires a Pro plan.' })
 
   const result = await saveAdminFileUpload({
     election_id,
