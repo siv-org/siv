@@ -14,6 +14,10 @@ const PRO_FEATURES = [
     title: 'Voter lists & email invitations',
   },
   {
+    blurb: 'Collect more than 50 votes per election on a public link.',
+    title: 'Higher vote limits',
+  },
+  {
     blurb: 'Invite independent people into the anonymization ceremony and unlock results together.',
     title: 'Privacy Protectors',
   },
@@ -22,8 +26,8 @@ const PRO_FEATURES = [
     title: 'In-Person Conventions',
   },
   {
-    blurb: 'Collect more than 50 votes per election on a public link.',
-    title: 'Higher vote limits',
+    blurb: 'Let voters draw a signature on their device, for added security.',
+    title: 'Drawn Signatures',
   },
 ]
 

@@ -29,13 +29,18 @@ export const AddVoters = () => {
       <h2 className="hidden sm:block">Voters</h2>
       {!isFree && <EmailInvitations />}
       <ToggleShareableLink />
-      <RequestEsignatures />
+      {!isFree && <RequestEsignatures />}
       <StopAcceptingVotes />
       <PublishWhosVoted />
       {isFree && (
-        <ProFeature title="Voter lists and email invitations">
-          Add a voter list and send personalized invitations with a unique link for each voter.
-        </ProFeature>
+        <>
+          <ProFeature title="Voter lists and email invitations">
+            Add a voter list and send personalized invitations with a unique link for each voter.
+          </ProFeature>
+          {/* <ProFeature title="Drawn Signatures">
+            Ask voters to draw a signature on their device before submitting, then review each one before counting.
+          </ProFeature> */}
+        </>
       )}
       <ExistingVoters />
     </div>
