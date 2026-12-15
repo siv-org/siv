@@ -3,6 +3,7 @@ import { startCase } from 'lodash-es'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
 
+import { OnClickButton } from '../_shared/Button'
 import { SidebarContent, steps } from './Sidebar'
 
 export const MobileMenu = () => {
@@ -17,14 +18,11 @@ export const MobileMenu = () => {
     /* Hidden for all but small screens */
     <div className="sm:hidden">
       {/* Activation button */}
-      <button
-        aria-expanded={menu_open}
-        className="mb-2 min-h-[44px] cursor-pointer rounded-lg border border-solid border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-700 focus-visible:outline-h26-green"
-        onClick={() => set_menu(true)}
-        type="button"
-      >
-        {section && steps.includes(name) ? `Step ${steps.indexOf(name) + 1}: ${name}` : 'Menu'}
-      </button>
+      {section && (
+        <OnClickButton onClick={() => set_menu(true)} style={{ marginLeft: 0, padding: '5px 11px' }}>
+          {section && steps.includes(name) ? `Step ${steps.indexOf(name) + 1}: ${name}` : 'Menu'}
+        </OnClickButton>
+      )}
 
       {/* Sliding in Sidebar */}
       <SwipeableDrawer
