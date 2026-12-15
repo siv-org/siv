@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next'
 import { safeOrigin } from 'src/_shared/safeOrigin'
+import { isProAdmin } from 'src/admin/isProAdmin'
 import { Trustee } from 'src/admin/PrivacyPage/SetPrivacyProtectors'
 import { generateAuthToken } from 'src/crypto/generate-auth-tokens'
 import { generate_key_pair } from 'src/crypto/generate-key-pair'
@@ -29,6 +30,9 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   // Confirm they're a valid admin that created this election
   const jwt = await checkJwtOwnsElection(req, res, election_id)
   if (!jwt.valid) return
+
+  // Pro feature check
+  if (!isProAdmin(jwt)) return res.status(402).json({ error: 'Privacy Protectors require a Pro plan.' })
 
   const origin = safeOrigin(req)
   if (typeof origin !== 'string') return res.status(500).json(origin)

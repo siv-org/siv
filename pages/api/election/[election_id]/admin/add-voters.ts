@@ -2,6 +2,7 @@ import { firebase } from 'api/_services'
 import { checkJwtOwnsElection } from 'api/validate-admin-jwt'
 import { firestore } from 'firebase-admin'
 import { NextApiRequest, NextApiResponse } from 'next'
+import { isProAdmin } from 'src/admin/isProAdmin'
 import { parseAddVoters } from 'src/admin/Voters/parseAddVoters'
 import { generateAuthToken } from 'src/crypto/generate-auth-tokens'
 
@@ -19,6 +20,9 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   // Confirm they're a valid admin that created this election
   const jwt = await checkJwtOwnsElection(req, res, election_id)
   if (!jwt.valid) return
+
+  // Pro feature check
+  if (!isProAdmin(jwt)) return res.status(402).json({ error: 'Adding voters by email requires a Pro plan.' })
 
   const {
     already_added,
