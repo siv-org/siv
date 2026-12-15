@@ -13,6 +13,7 @@ import { mapValues } from 'src/utils'
 import { firebase, pushover, sendEmail } from '../../../_services'
 import { pusher } from '../../../pusher'
 import { checkJwtOwnsElection } from '../../../validate-admin-jwt'
+import { mintServerEncryptionKey } from '../../mint-server-encryption-key'
 
 const { ADMIN_EMAIL } = process.env
 
@@ -42,34 +43,14 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   const election = firebase.firestore().collection('elections').doc(election_id)
   await election.update({ t: trustees.length })
 
-  // Generate admin's keypair
-  const pair = mapValues(generate_key_pair(), String)
-
-  // If admin is only trustees, we can skip the keygen ceremony
+  // If admin is only trustee, skip keygen ceremony
   if (trustees.length === 1) {
-    const threshold_public_key = pair.public_key
-
-    // Save private key on admin
-    promises.push(
-      election
-        .collection('trustees')
-        .doc(ADMIN_EMAIL)
-        .set({
-          ...trustees[0],
-          index: 0,
-          partial_decryption: 'stage = 12',
-          private_keyshare: pair.decryption_key,
-        }),
-    )
-
-    // Save pub key on election
-    promises.push(election.update({ threshold_public_key }))
-
-    await Promise.all(promises)
-
-    // Send back election creation success
+    const threshold_public_key = await mintServerEncryptionKey(election_id)
     return res.status(201).json({ threshold_public_key })
   }
+
+  // Generate admin's keypair
+  const pair = mapValues(generate_key_pair(), String)
 
   // Generate auth token for each trustee
   const auth_tokens = trustees.map(generateAuthToken)
