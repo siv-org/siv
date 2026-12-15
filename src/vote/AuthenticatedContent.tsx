@@ -10,6 +10,7 @@ import { Ballot } from './Ballot'
 import { DemoEmbedBridge } from './DemoEmbedBridge'
 import { ESignScreen } from './esign/ESignScreen'
 import { Instructions } from './Instructions'
+import { isPreviewSubmission, PreviewSubmissionBody } from './PreviewSubmissionScreen'
 import { PrivacyProtectorsStatements } from './PrivacyProtectorsStatements'
 import { storeElectionInfo } from './storeElectionInfo'
 import { SubmitButton } from './SubmitButton'
@@ -59,6 +60,8 @@ export const AuthenticatedContent = ({ auth, election_id }: { auth: string; elec
     url.searchParams.set('link_auth', state.link_auth)
     router.replace(url.pathname + url.search + (hash ? `#${hash}` : ''))
   }, [auth, dispatch, link_auth_query, router, state.link_auth, wasAlreadySubmittedOnPageLoad])
+
+  if (isPreviewSubmission(auth)) return <PreviewSubmissionBody {...{ auth, dispatch, election_id, state }} />
 
   return (
     <>

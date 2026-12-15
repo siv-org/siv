@@ -8,7 +8,12 @@ export const Footer = () => {
   return (
     <p className="m-0 pt-6 text-center font-sans text-xs tracking-normal text-slate-500">
       Vote powered by{' '}
-      <a className="text-blue-600 hover:underline" href="https://siv.org" rel="noreferrer" target="_blank">
+      <a
+        className="font-semibold text-blue-600 hover:underline"
+        href="https://siv.org"
+        rel="noreferrer"
+        target="_blank"
+      >
         SIV.org
       </a>
     </p>

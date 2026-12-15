@@ -5,6 +5,7 @@ import { NoSsr } from 'src/_shared/NoSsr'
 
 import { MalwareCheck } from '../../malware-check/InitMalwareCheck'
 import { generateColumnNames } from '../generateColumnNames'
+import { isPreviewSubmission } from '../PreviewSubmissionScreen'
 import { State } from '../vote-state'
 import { DetailedEncryptionReceipt } from './DetailedEncryptionReceipt'
 import { EncryptedVote } from './EncryptedVote'
@@ -42,8 +43,8 @@ export function SubmittedScreen({
   return (
     <NoSsr>
       <UnverifiedEmailModal />
-      {voteAuth && <InvalidatedVoteMessage auth={voteAuth} {...{ state }} />}
-      <MissingAuthInfoBanner {...{ auth, election_id, state }} />
+      {voteAuth && !isPreviewSubmission(auth) && <InvalidatedVoteMessage auth={voteAuth} {...{ state }} />}
+      {!isPreviewSubmission(auth) && <MissingAuthInfoBanner {...{ auth, election_id, state }} />}
 
       {!disabledLinkToStatusPage.includes(election_id) && (
         <Link
@@ -52,15 +53,21 @@ export function SubmittedScreen({
           href="/election/[election_id]"
           target="_blank"
         >
-          <img className="relative top-px mr-[7px] opacity-80" src="/vote/externallinkicon.jpg" width="15px" />
+          <img alt="" className="relative top-px mr-[7px] opacity-80" src="/vote/externallinkicon.jpg" width="15px" />
           Click here to visit the Election Status page.
         </Link>
       )}
 
-      <h3>How to verify your vote:</h3>
+      <h2 className="my-[1.17em] text-[1.17em]">How to verify your vote:</h2>
       <p>
         Once the election closes and votes are unlocked, you can find yours on the{' '}
-        <Link as={`/election/${election_id}`} href="/election/[election_id]" style={{ color: 'black' }} target="_blank">
+        <Link
+          as={`/election/${election_id}`}
+          className="font-semibold"
+          href="/election/[election_id]"
+          style={{ color: '#333' }}
+          target="_blank"
+        >
           Election Status page
         </Link>{' '}
         using its <em>Verification #</em>:
@@ -68,7 +75,7 @@ export function SubmittedScreen({
 
       <UnlockedVote {...{ columns, state }} />
 
-      <p className="text-xs opacity-60">
+      <p className="text-xs opacity-[0.62]">
         This secret <em>Verification #</em> is a random number, generated and encrypted on your own device.
         <br />
         No one else can possibly know it.
@@ -77,21 +84,21 @@ export function SubmittedScreen({
       {voteAuth && <MalwareCheck auth={voteAuth} {...{ dispatch, election_id, state }} />}
 
       {/* Encryption */}
-      <h3 className="mt-16">How your vote was submitted:</h3>
+      <h2 className="mt-16 mb-[1.17em] text-[1.17em]">How your vote was submitted:</h2>
 
       <p>
-        <img className="relative top-[3px] mr-[7px] opacity-80" src="/vote/lock.png" width="12px" />
+        <img alt="" className="relative top-[3px] mr-[7px] opacity-80" src="/vote/lock.png" width="12px" />
         To protect your privacy, your vote was encrypted before submission:
       </p>
 
       <EncryptedVote {...{ auth, columns, state }} />
 
-      <p className="text-xs opacity-60">
+      <p className="text-xs opacity-[0.62]">
         Its contents will only be unlocked after the election closes and all votes have been shuffled for safe
         anonymization.
       </p>
 
-      <p className="mt-3 text-xs opacity-70">
+      <p className="mt-3 text-xs">
         <a className="cursor-pointer" onClick={toggleEncryptionDetails}>
           {showEncryptionDetails ? '[-] Hide' : '[+] Show'} Encryption Details
         </a>
@@ -99,7 +106,7 @@ export function SubmittedScreen({
 
       {showEncryptionDetails && (
         <>
-          <h4>Encryption Receipt:</h4>
+          <h3 className="my-[1.33em] text-[1em]">Encryption Receipt:</h3>
 
           <DetailedEncryptionReceipt {...{ auth, election_id, state }} />
         </>

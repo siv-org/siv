@@ -38,7 +38,9 @@ export const DecryptedVotes = (): JSX.Element => {
           <BudgetsAveraged {...{ ballot_design, budgetSums, columns, sorted_votes }} />
           {sorted_votes.map((vote, voteIndex) => (
             <tr key={voteIndex}>
-              <td>{voteIndex + 1}.</td>
+              <th className="font-normal" scope="row">
+                {voteIndex + 1}.
+              </th>
               <td>{vote.tracking?.padStart(14, '0')}</td>
               {columns.map((c) => (
                 <td className="text-center" key={c}>
