@@ -1,7 +1,7 @@
 import { EditOutlined, ExportOutlined } from '@ant-design/icons'
 import { TextField } from '@mui/material'
 import { validate as validateEmail } from 'email-validator'
-import { CircleCheck, Copy, EyeOff, ShieldCheck } from 'lucide-react'
+import { CircleCheck, Copy, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 
 import { api } from '../../api-helper'
@@ -24,14 +24,7 @@ export const SetPrivacyProtectors = () => {
 const FreePlanPrivacy = () => (
   <div className="max-w-[50rem]">
     <h2 className="hidden sm:block">Privacy</h2>
-    <div className="space-y-3 pb-1 leading-6 text-neutral-600">
-      <p className="m-0 flex gap-3">
-        <ShieldCheck aria-hidden="true" className="mt-0.5 shrink-0 text-h26-blue" size={19} />
-        <span>
-          Every vote is <strong className="font-medium text-neutral-900">encrypted on the voter’s device</strong> before
-          submission.
-        </span>
-      </p>
+    <div className="pb-1 leading-6 text-neutral-600">
       <p className="m-0 flex gap-3">
         <EyeOff aria-hidden="true" className="mt-0.5 shrink-0 text-h26-blue" size={19} />
         <span>
