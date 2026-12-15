@@ -1,10 +1,9 @@
-import { randomBytes } from 'crypto'
 import { validate as validateEmail } from 'email-validator'
 import { NextApiRequest, NextApiResponse } from 'next'
-import { safeOrigin } from 'src/_shared/safeOrigin'
 
 import { firebase, pushover, sendEmail } from './_services'
-import { generateEmailLoginCode } from './admin-login'
+import { sendAdminEmailVerification } from './admin-account/send-email-verification'
+import { setJWT } from './admin-check-login-code'
 
 const trimString = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 
@@ -39,12 +38,11 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   const election_date = trimString(body.election_date)
   const election_num_voters = trimString(body.election_num_voters)
 
-  const init_login_code = generateEmailLoginCode()
+  const name = `${first_name} ${last_name}`.trim() || email
 
-  // Store their application in the DB
-  const doc_id = `${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${randomBytes(5).toString('hex')}` // 40-bits search space
+  // Create a free-plan admin account
   await Promise.all([
-    firebase.firestore().collection('applied-admins').doc(doc_id).create({
+    adminDoc.create({
       application_intent: body.application_intent,
       created_at: new Date(),
       election_date,
@@ -52,9 +50,10 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       election_type,
       email,
       first_name,
-      init_login_code,
       last_name,
+      name,
       organization,
+      plan: 'free',
     }),
 
     // Remove their draft application if it exists
@@ -66,14 +65,10 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
       .catch(() => {}),
   ])
 
-  const origin = safeOrigin(req)
-  if (typeof origin !== 'string') return res.status(500).json(origin)
-
   const blank = (s: string) => (s ? s : '—')
-  // Send message w/ Approval Link
-  const message = `New SIV Admin Application
 
-First Name: ${blank(first_name)}
+  // Send message about new admin
+  const message = `First Name: ${blank(first_name)}
 Last Name: ${blank(last_name)}
 Email: ${email}
 Organization: ${blank(organization)}
@@ -88,19 +83,21 @@ Election date: ${blank(election_date)}
 Election number of voters: ${blank(election_num_voters)}`
 }
 
-Link to approve: ${origin}/approve-admin?id=${doc_id}
-
-Approve & skip email verification: ${origin}/approve-admin?id=${doc_id}&skip_init_email_validation=true
-(The device that submitted the admin application will be logged in)`
+Auto-admitted as plan=free`
 
   await Promise.all([
     sendEmail({
       recipient: process.env.ADMIN_EMAIL as string,
-      subject: `SIV Admin Application: ${email}`,
+      subject: `SIV Admin signup: ${email}`,
       text: message,
     }),
     pushover(`new admin: ${email}`, message),
+    sendAdminEmailVerification(req, email).catch((err) =>
+      pushover('email verification send failed', `${email}\n${String(err)}`),
+    ),
   ])
 
-  return res.status(200).send({ init_login_code, message: 'Success' })
+  // Log them in immediately
+  setJWT({ email, name, plan: 'free', req, res })
+  return res.status(200).send({ message: 'Success' })
 }

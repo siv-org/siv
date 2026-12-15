@@ -1,12 +1,10 @@
 import { validate as validateEmail } from 'email-validator'
 import { useRouter } from 'next/router'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { catchErrors } from 'src/_shared/catchErrors'
 import { api } from 'src/api-helper'
 
 import { Spinner } from '../Spinner'
-import { AdminRequestReceived } from './AdminRequestReceived'
-import { attemptInitLoginCode } from './attemptInitLoginCode'
 
 type SignupStep = 'email' | 'signup-election' | 'signup-intent' | 'signup-profile'
 
@@ -24,7 +22,6 @@ export function LoginFormSection() {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [step, setStep] = useState<SignupStep>('email')
-  const [submittedEmail, setSubmittedEmail] = useState<null | string>(null)
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const [org, setOrg] = useState('')
@@ -33,12 +30,6 @@ export function LoginFormSection() {
   const [electionDate, setElectionDate] = useState('')
   const [electionNumVoters, setElectionNumVoters] = useState('')
   const submitRef = useRef<HTMLButtonElement>(null)
-
-  // Attempt login if initLoginCode present
-  useEffect(() => {
-    // Prefetch/init any persisted login code state so a newly-created admin can immediately proceed.
-    attemptInitLoginCode()
-  }, [])
 
   const normalizedEmail = email.trim().toLowerCase()
 
@@ -131,15 +122,8 @@ export function LoginFormSection() {
       }),
     )
     if (response.status !== 200) return await setApiErrorFromResponse(response)
-
-    const data = await response.json()
-    const { init_login_code } = data
-    localStorage.setItem('siv-admin-init', JSON.stringify({ code: init_login_code, email: normalizedEmail }))
-    setSubmittedEmail(normalizedEmail)
+    await router.push('./admin')
   }
-
-  // Done: Show 'Request received' message
-  if (submittedEmail) return <AdminRequestReceived email={submittedEmail} />
 
   // Step 2 UI, first/last/org fields
   if (step === 'signup-profile') {
@@ -163,7 +147,7 @@ export function LoginFormSection() {
             className="rounded-lg border border-h26-green/30 bg-h26-green/10 px-3.5 py-3 text-[0.92rem] font-medium leading-snug text-h26-text shadow-sm"
             role="status"
           >
-            No account found for this email. Enter your details to request access.
+            No account found for this email. Enter your details to create a free account.
           </p>
 
           {/* First / Last / Org inputs */}
@@ -376,7 +360,7 @@ export function LoginFormSection() {
               style={PRIMARY_BUTTON_STYLE}
               type="button"
             >
-              {pending ? <Spinner /> : 'Request account'}
+              {pending ? <Spinner /> : 'Create account'}
             </button>
           </div>
         </div>
