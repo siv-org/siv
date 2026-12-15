@@ -3,7 +3,7 @@ import { NextApiRequest, NextApiResponse } from 'next'
 import { secretsMatch } from 'src/_shared/secretsMatch'
 
 import { firebase, pushover } from '../_services'
-import { setJWT } from '../admin-check-login-code'
+import { setJWT } from './check-login-code'
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {
   // Validate body params

@@ -24,7 +24,7 @@ export const SaveAndLogin = ({
     if (!validateEmail(email)) return setError('Not a valid email address')
 
     setPending(true)
-    const response = await api('admin-login', { email })
+    const response = await api('admin-account/login', { email })
     setPending(false)
 
     if (response.status === 400) {

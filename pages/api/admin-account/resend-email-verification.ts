@@ -1,8 +1,8 @@
 import { NextApiRequest, NextApiResponse } from 'next'
 
 import { firebase } from '../_services'
-import { setJWT } from '../admin-check-login-code'
 import { checkJwt } from '../validate-admin-jwt'
+import { setJWT } from './check-login-code'
 import { sendAdminEmailVerification } from './send-email-verification'
 
 export default async (req: NextApiRequest, res: NextApiResponse) => {

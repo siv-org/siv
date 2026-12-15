@@ -2,8 +2,8 @@ import Cookies from 'cookies'
 import jwt from 'jsonwebtoken'
 import { NextApiRequest, NextApiResponse } from 'next'
 
-import { cookie_name } from '../../src/admin/auth'
-import { firebase, pushover } from './_services'
+import { cookie_name } from '../../../src/admin/auth'
+import { firebase, pushover } from '../_services'
 
 const { JWT_SECRET } = process.env
 

@@ -3,7 +3,7 @@ import { NextApiRequest } from 'next'
 import { safeOrigin } from 'src/_shared/safeOrigin'
 
 import { firebase, sendEmail } from '../_services'
-import { button } from '../admin-login'
+import { button } from './login'
 
 /** Store a fresh verification token and email the admin a magic link. */
 export async function sendAdminEmailVerification(req: NextApiRequest, email: string) {

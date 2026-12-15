@@ -63,7 +63,7 @@ export function LoginFormSection() {
       return
     }
     setError('')
-    const response = await runWithPending(() => api('admin-login', { email: normalizedEmail }))
+    const response = await runWithPending(() => api('admin-account/login', { email: normalizedEmail }))
     if (response.status === 400) {
       return await setApiErrorFromResponse(response)
     } else if (response.status === 404) {
