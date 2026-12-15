@@ -1,4 +1,4 @@
-import { ArrowUpCircle, BookOpen, Check, CircleHelp } from 'lucide-react'
+import { ArrowUpCircle, BookOpen, CircleHelp } from 'lucide-react'
 import { h26fonts } from 'src/homepage2026/fonts'
 
 import { AllYourElections } from './AllYourElections'
@@ -42,23 +42,11 @@ export const AdminHome = () => (
         className="rounded-2xl border border-solid border-black/5 bg-white p-5 sm:p-8 xl:p-10"
       >
         <h1
-          className="my-0 font-serif26 text-[28px] font-normal leading-tight tracking-tight"
+          className="mt-0 mb-6 font-serif26 text-[28px] font-normal leading-tight tracking-tight"
           id="create-ballot-heading"
         >
           Create a new ballot
         </h1>
-        <ul className="mt-4 mb-7 flex list-none flex-wrap gap-x-4 gap-y-2 pl-0 text-neutral-600 xl:mt-6 xl:mb-9 xl:gap-x-10">
-          {[
-            'Multiple voting methods',
-            'Anyone can vote via public voting link',
-            'Free up to 50 voters per election',
-          ].map((feature) => (
-            <li className="flex items-start gap-1.5" key={feature}>
-              <Check aria-hidden="true" className="mt-1 shrink-0 text-h26-green" size={16} strokeWidth={1.5} />
-              {feature}
-            </li>
-          ))}
-        </ul>
         <CreateNewElection />
       </section>
 
