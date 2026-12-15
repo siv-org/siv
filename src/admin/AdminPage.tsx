@@ -30,13 +30,13 @@ export const AdminPage = (): JSX.Element => {
       <Head title="Create new election" />
 
       <HeaderBar />
-      <VerifyEmailBanner />
       <main className="flex w-full">
         <Sidebar />
         <div
           className="w-full p-4 overflow-auto absolute top-[66px] right-0 bottom-0 sm:left-[215px] sm:px-8 sm:w-auto"
           id="main-content"
         >
+          <VerifyEmailBanner />
           <MobileMenu />
 
           {!election_id && (

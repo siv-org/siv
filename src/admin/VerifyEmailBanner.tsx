@@ -15,12 +15,13 @@ export const VerifyEmailBanner = () => {
   if (!needsEmailVerification(user)) return null
 
   return (
-    <div className="bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-[0.9rem] text-amber-950 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+    // Bleed to content-pane edges (parent has p-4 / sm:px-8)
+    <div className="-mx-4 sm:-mx-8 -mt-4 mb-4 bg-amber-50 border-0 border-b border-solid border-amber-200 px-4 py-2.5 text-[0.9rem] text-amber-950 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
       <span>Verify your email to finish setting up your account.</span>
 
       {/* Resend */}
       <button
-        className="font-medium underline disabled:opacity-60"
+        className="p-0 font-medium underline bg-transparent border-0 cursor-pointer text-amber-950 hover:opacity-70 disabled:cursor-default disabled:opacity-60 disabled:hover:opacity-60"
         disabled={sending || sent}
         onClick={async () => {
           setSending(true)
@@ -34,7 +35,7 @@ export const VerifyEmailBanner = () => {
         }}
         type="button"
       >
-        {sending ? <Spinner /> : sent ? `Sent to ${user.email}` : 'Resend verification email'}
+        {!sending && !sent ? 'Resend email' : sending ? <Spinner /> : `Sent to ${user.email}`}
       </button>
     </div>
   )
