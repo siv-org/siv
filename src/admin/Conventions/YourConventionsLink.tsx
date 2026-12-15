@@ -1,7 +1,7 @@
 import { LockKeyhole } from 'lucide-react'
 
 export const YourConventionsLink = () => (
-  <section className="mt-5 flex flex-col gap-5 rounded-2xl border border-solid border-black/5 bg-stone-100/70 p-5 sm:px-8 sm:py-6 md:flex-row md:items-center md:justify-between">
+  <section className="mt-5 flex flex-col gap-5 rounded-2xl border border-solid border-black/5 bg-stone-100/70 p-5 sm:px-8 sm:py-6 md:flex-row md:items-center md:justify-between xl:px-10 xl:py-8">
     <div className="text-h26-textSecondary">
       <h2 className="my-0 flex flex-col-reverse items-start gap-x-3 gap-y-2 text-xl font-normal sm:flex-row sm:flex-wrap sm:items-center">
         <span className="font-serif26">In-Person Conventions</span>

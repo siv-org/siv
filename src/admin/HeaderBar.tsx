@@ -21,7 +21,7 @@ export const HeaderBar = ({ community }: { community?: boolean }): JSX.Element =
   if (community)
     return (
       <header className={`bg-h26-bg px-4 sm:px-8 ${h26fonts}`} id={headerId}>
-        <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-3 border-0 border-b border-solid border-black/10">
+        <div className="mx-auto flex h-[76px] max-w-screen-2xl items-center justify-between gap-3 border-0 border-b border-solid border-black/10">
           <Link
             className="flex h-11 shrink-0 items-center"
             href="/admin"

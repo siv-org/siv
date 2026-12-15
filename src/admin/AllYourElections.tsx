@@ -45,7 +45,7 @@ export const AllYourElections = () => {
       <h2 className="m-0 font-normal">
         <button
           aria-expanded={show}
-          className="flex min-h-16 w-full cursor-pointer items-center gap-2.5 rounded-2xl border-0 bg-transparent px-5 py-5 text-left text-[15px] font-normal text-h26-text hover:text-h26-green focus-visible:outline-h26-green sm:px-8"
+          className="flex min-h-16 w-full cursor-pointer items-center gap-2.5 rounded-2xl border-0 bg-transparent px-5 py-5 text-left text-[15px] font-normal text-h26-text hover:text-h26-green focus-visible:outline-h26-green sm:px-8 xl:px-10"
           disabled={isSaving}
           onClick={() => {
             toggle()
@@ -66,7 +66,7 @@ export const AllYourElections = () => {
       </h2>
 
       {show && (
-        <ul className="m-0 px-5 pb-5 sm:px-8">
+        <ul className="m-0 px-5 pb-5 sm:px-8 xl:px-10">
           {/* Loading... message */}
           {listLoading && (
             <li className="animate-pulse" role="status">

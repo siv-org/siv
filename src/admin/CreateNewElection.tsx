@@ -28,7 +28,7 @@ export const CreateNewElection = () => {
         }
       }}
     >
-      <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row">
+      <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row xl:gap-5">
         <label
           className="relative min-w-0 flex-1 text-neutral-600 antialiased focus-within:text-h26-green"
           htmlFor="election-title"

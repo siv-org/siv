@@ -9,7 +9,7 @@ const supportLink = 'flex min-h-11 items-center gap-3 rounded-lg hover:no-underl
 
 export const AdminHome = () => (
   <div
-    className={`mx-auto flex max-w-6xl flex-col-reverse gap-6 pb-4 lg:min-h-full lg:flex-row lg:gap-10 lg:pt-4 ${h26fonts}`}
+    className={`mx-auto flex max-w-screen-2xl flex-col-reverse gap-6 pb-4 lg:min-h-full lg:flex-row lg:gap-10 lg:pt-4 ${h26fonts}`}
   >
     <aside className="lg:flex lg:w-[216px] lg:shrink-0 lg:flex-col lg:justify-end lg:border-0 lg:border-r lg:border-solid lg:border-h26-border lg:pr-6">
       <nav
@@ -38,7 +38,7 @@ export const AdminHome = () => (
     <div className="min-w-0 flex-1 text-[15px] leading-6 [&_button]:[font-family:inherit] [&_input]:[font-family:inherit]">
       <section
         aria-labelledby="create-ballot-heading"
-        className="rounded-2xl border border-solid border-black/5 bg-white p-5 sm:p-8"
+        className="rounded-2xl border border-solid border-black/5 bg-white p-5 sm:p-8 xl:p-10"
       >
         <h1
           className="my-0 font-serif26 text-[28px] font-normal leading-tight tracking-tight"
@@ -46,7 +46,7 @@ export const AdminHome = () => (
         >
           Create a new ballot
         </h1>
-        <ul className="mt-4 mb-7 flex list-none flex-wrap gap-x-4 gap-y-2 pl-0 text-neutral-600">
+        <ul className="mt-4 mb-7 flex list-none flex-wrap gap-x-4 gap-y-2 pl-0 text-neutral-600 xl:mt-6 xl:mb-9 xl:gap-x-10">
           {[
             'Multiple voting methods',
             'Anyone can vote via public voting link',
