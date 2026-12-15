@@ -1,6 +1,7 @@
 import router from 'next/router'
 
 import { api } from '../../api-helper'
+import { useUser } from '../auth'
 import { SaveButton } from '../SaveButton'
 import { revalidate } from '../useStored'
 import { check_for_less_urgent_ballot_errors } from './check_for_ballot_errors'
@@ -16,6 +17,8 @@ export const FinalizeBallotDesignButton = ({
   error: null | string
   set_saving_errors: (error: string) => void
 }) => {
+  const { isFree } = useUser()
+
   return (
     <SaveButton
       disabled={!!error}
@@ -27,7 +30,7 @@ export const FinalizeBallotDesignButton = ({
         if (response.status !== 201) return alert(JSON.stringify(await response.json()))
 
         revalidate(election_id)
-        router.push(`${window.location.origin}/admin/${election_id}/privacy`)
+        router.push(`/admin/${election_id}/${isFree ? 'voters' : 'privacy'}`)
       }}
       text={error ? 'Error!' : 'Finalize'}
     />

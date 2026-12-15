@@ -2,7 +2,7 @@ import { ApartmentOutlined, LinkOutlined, QuestionCircleOutlined, SnippetsOutlin
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 
-import { promptLogout } from './auth'
+import { promptLogout, useUser } from './auth'
 import { useStored } from './useStored'
 
 export const Sidebar = () => (
@@ -18,11 +18,12 @@ const linkClasses =
 
 export const SidebarContent = ({ closeMenu = () => {} }: { closeMenu?: () => void }) => {
   const { election_id, section } = useRouter().query
+  const { isFree } = useUser()
   const { ballot_design_finalized, threshold_public_key } = useStored()
 
   const completed: Record<(typeof steps)[number], boolean> = {
     'Ballot Design': !!ballot_design_finalized,
-    Privacy: !!threshold_public_key,
+    Privacy: isFree || !!threshold_public_key,
     Voters: true,
   }
   const urled = (s: string) => s.toLowerCase().replaceAll(' ', '-')
