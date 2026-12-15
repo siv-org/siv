@@ -25,6 +25,8 @@ export const AdminPage = (): JSX.Element => {
     <>
       <Head title="Create new election" />
 
+      {/* ponytail: Important - All admins see Community on the dashboard. Once the backend exposes the account plan,
+          update this to match account plan */}
       <HeaderBar community={!election_id} />
       <main className="flex w-full">
         {election_id && <Sidebar />}
