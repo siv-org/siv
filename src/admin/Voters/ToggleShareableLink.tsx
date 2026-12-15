@@ -15,6 +15,10 @@ export const ToggleShareableLink = () => {
   if (!election_id) return null
 
   async function toggleVoterApplications() {
+    // Free accounts always keep public link enabled
+    if (isFree && voter_applications_allowed)
+      return alert('For free accounts, public election links are always enabled.')
+
     setUpdating(true)
     const response = await api(`election/${election_id}/admin/set-voter-applications-allowed`, {
       voter_applications_allowed: !voter_applications_allowed,
@@ -45,22 +49,22 @@ export const ToggleShareableLink = () => {
       </span>
       {updating && <Spinner />}
       {isFree && (
-        <div className="mb-3 mt-2 text-sm leading-6 text-neutral-600">
+        <div className="mt-2 mb-3 text-sm leading-6 text-neutral-600">
           <p className="m-0">
             Your free plan includes up to <strong>50 votes per election</strong>.
           </p>
-          <p className="mb-0 mt-2">
+          <p className="mt-2 mb-0">
             As people vote, their names will appear in the table below. Review the list and approve eligible voters.
             Only approved votes will count toward the final results.
           </p>
         </div>
       )}
 
-      {!!voter_applications_allowed && (
+      {voter_applications_allowed && (
         <>
           <div className="mt-1 mb-2">
             <span className="text-xs opacity-90">Shareable link:</span>{' '}
-            <a className="break-all" href={link} rel="noreferrer" target="_blank">
+            <a href={link} rel="noreferrer" target="_blank">
               {link}
             </a>
           </div>
