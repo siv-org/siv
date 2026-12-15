@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { api } from '../../api-helper'
 import { useUser } from '../auth'
+import { ProFeature } from '../ProFeature'
 import { SaveButton } from '../SaveButton'
 import { useHashedEmailAccess } from '../useHashedEmailAccess'
 import { revalidate, useStored } from '../useStored'
@@ -20,6 +21,28 @@ import { UploadVoterRollPanel } from './UploadVoterRollPanel'
 import { VoterRollUploadsTable } from './VoterRollUploadsTable'
 
 export const AddVoters = () => {
+  const { isFree } = useUser()
+
+  return (
+    <div className="max-w-[50rem]">
+      <PrivacyProtectorsWarning />
+      <h2 className="hidden sm:block">Voters</h2>
+      {!isFree && <EmailInvitations />}
+      <ToggleShareableLink />
+      <RequestEsignatures />
+      <StopAcceptingVotes />
+      <PublishWhosVoted />
+      {isFree && (
+        <ProFeature title="Voter lists and email invitations">
+          Add a voter list and send personalized invitations with a unique link for each voter.
+        </ProFeature>
+      )}
+      <ExistingVoters />
+    </div>
+  )
+}
+
+const EmailInvitations = () => {
   const [new_voters, set_new_voters] = useState('')
   const [removedDuplicates, setRemovedDuplicates] = useState<string[]>([])
   const [showUpload, setShowUpload] = useState(false)
@@ -28,9 +51,7 @@ export const AddVoters = () => {
   const uploadVoterRollAllowed = useHashedEmailAccess(user?.email, voterRollUploadAllowlist)
 
   return (
-    <div className="max-w-[50rem]">
-      <PrivacyProtectorsWarning />
-      <h2 className="hidden sm:block">Voters</h2>
+    <>
       <h4>Add new voters by email address:</h4>
       <AddVoterTextarea state={new_voters} update={set_new_voters} />
 
@@ -83,13 +104,7 @@ export const AddVoters = () => {
 
       <CustomEmailHeaderbar />
       <CustomInvitationEditor />
-
-      <ToggleShareableLink />
-      <RequestEsignatures />
-      <StopAcceptingVotes />
-      <PublishWhosVoted />
-      <ExistingVoters />
-    </div>
+    </>
   )
 }
 
