@@ -1,9 +1,9 @@
 import { validate as validateEmail } from 'email-validator'
 import { NextApiRequest, NextApiResponse } from 'next'
 
-import { firebase, pushover, sendEmail } from './_services'
-import { sendAdminEmailVerification } from './admin-account/send-email-verification'
-import { setJWT } from './admin-check-login-code'
+import { firebase, pushover, sendEmail } from '../_services'
+import { setJWT } from '../admin-check-login-code'
+import { sendAdminEmailVerification } from './send-email-verification'
 
 const trimString = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
 

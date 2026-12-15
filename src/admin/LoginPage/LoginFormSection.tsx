@@ -110,7 +110,7 @@ export function LoginFormSection() {
 
     setError('')
     const response = await runWithPending(() =>
-      api('admin-create-account', {
+      api('admin-account/create', {
         application_intent,
         election_date: application_intent === 'exploring' ? '' : electionDate.trim(),
         election_num_voters: application_intent === 'exploring' ? '' : electionNumVoters.trim(),
