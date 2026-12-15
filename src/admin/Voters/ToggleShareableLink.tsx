@@ -19,21 +19,22 @@ export const ToggleShareableLink = () => {
   // For free accounts: no switch, always on
   if (isFree)
     return (
-      <section className="mb-4 ml-[-5px] rounded-xl border-3 border-solid border-orange-100/90 px-3 py-3 shadow-sm">
+      <section className="p-4 mb-4 text-center break-words bg-white rounded-xl border border-solid shadow-sm border-slate-200 sm:p-5">
         {/* Section title */}
-        <h3 className="my-0 text-base font-medium">
-          <UsergroupAddOutlined className="relative top-px mr-1.5 text-[20px]" />
-          Invite new voters via this shareable link
+        <h3 className="flex gap-2 items-center m-0 text-base font-semibold text-left text-slate-900">
+          <UsergroupAddOutlined className="text-xl text-h26-blue" />
+          Invite voters with a single link
         </h3>
 
         {/* Free-plan 50-vote note */}
-        <div className="mt-2 mb-3 text-sm leading-6 text-neutral-600">
+        <div className="pb-4 mt-2 mb-4 text-sm leading-6 text-left border-0 border-b border-solid border-slate-100 text-slate-600">
           <p className="m-0">
             Your free plan includes up to <strong>50 votes per election</strong>.
           </p>
           <p className="mt-2 mb-0">
-            As people vote, their names will appear in the table below. Review the list and approve eligible voters.
-            Only approved votes will count toward the final results.
+            After voting, each voter is asked to enter their name and email address. Their details will appear in a
+            table below. Review the list and approve eligible voters.{' '}
+            <strong>Only approved votes count toward the final results.</strong>
           </p>
         </div>
 
