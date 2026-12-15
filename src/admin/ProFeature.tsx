@@ -4,7 +4,15 @@ import Link from 'next/link'
 import { api } from '../api-helper'
 import { useUser } from './auth'
 
-export const ProFeature = ({ children, title }: { children: React.ReactNode; title: string }) => {
+export const ProFeature = ({
+  children,
+  plan = 'Pro',
+  title,
+}: {
+  children: React.ReactNode
+  plan?: 'Government' | 'Pro'
+  title: string
+}) => {
   const { user } = useUser()
 
   return (
@@ -12,7 +20,7 @@ export const ProFeature = ({ children, title }: { children: React.ReactNode; tit
       <div className="flex flex-col-reverse gap-y-1 gap-x-2 items-start sm:flex-row sm:flex-wrap sm:items-center">
         <h2 className="my-0 text-base font-medium">{title}</h2>
         <Link
-          aria-label={`Pro feature — see upgrade options for ${title}`}
+          aria-label={`${plan} feature — see upgrade options for ${title}`}
           className="inline-flex min-h-6 items-center gap-1.5 rounded-full px-2
           bg-neutral-200 text-xs font-medium text-neutral-700 transition-colors
           hover:bg-h26-blue/10 hover:text-h26-blue hover:no-underline
@@ -28,12 +36,12 @@ export const ProFeature = ({ children, title }: { children: React.ReactNode; tit
               ]
                 .filter(Boolean)
                 .join('\n'),
-              title: `Pro interest: ${title}`,
+              title: `${plan} interest: ${title}`,
             })
           }}
         >
           <LockKeyhole aria-hidden="true" size={13} />
-          Pro feature
+          {plan} feature
         </Link>
       </div>
       <div className="mt-1 text-pretty">{children}</div>
