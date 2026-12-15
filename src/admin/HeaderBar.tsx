@@ -23,14 +23,11 @@ export const HeaderBar = ({ community }: { community?: boolean }): JSX.Element =
       <header className={`bg-h26-bg px-4 sm:px-8 ${h26fonts}`} id={headerId}>
         <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-3 border-0 border-b border-solid border-black/10">
           <Link
-            className="flex h-11 shrink-0 items-center gap-3 text-h26-blue hover:no-underline"
+            className="flex h-11 shrink-0 items-center"
             href="/admin"
             onClick={() => document.getElementById('main-content')?.scrollTo(0, 0)}
           >
             <Image alt="SIV" height={18} src="/logo.png" width={39} />
-            <span className="border-0 border-l border-solid border-h26-blue/20 pl-3 text-[11px] font-medium uppercase leading-4 tracking-[0.18em]">
-              Community
-            </span>
           </Link>
           <button
             aria-label={`${user.name}, log out`}

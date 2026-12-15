@@ -43,7 +43,7 @@ describe('Community admin home', () => {
     })
     cy.intercept('POST', '/api/create-election', { body: { error: 'Test failure' }, statusCode: 500 }).as('create')
     cy.visit('/admin')
-    cy.contains('header a', 'Community').should('be.visible')
+    cy.get('header a[href="/admin"] img[alt="SIV"]').should('be.visible')
     cy.contains('Existing ballot').should('not.exist')
     cy.contains('button', 'Your ballots').should('have.attr', 'aria-expanded', 'false').click()
     cy.contains('Existing ballot').scrollIntoView().should('be.visible')
