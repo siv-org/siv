@@ -11,11 +11,15 @@ it('shows locked features and skips Privacy after finalizing in the Free preview
   cy.intercept('GET', `${admin}/load-admin`, election).as('election')
   cy.intercept('POST', `${admin}/save-ballot-design`, { statusCode: 201 })
   cy.intercept('POST', `${admin}/finalize-ballot-design`, { statusCode: 201 }).as('finalize')
+  cy.visit('/admin/123/privacy')
+  cy.wait('@election')
+  cy.contains('Each voter’s choices are private.').should('be.visible')
+  cy.contains('Election unlocking key created').should('not.exist')
   cy.visit('/admin/123/ballot-design')
   cy.wait('@election')
   cy.get(privacy).find('input').should('be.checked')
 
-  const finalized = { ...election, ballot_design_finalized: true, threshold_public_key: 'test-key' }
+  const finalized = { ...election, ballot_design_finalized: true, threshold_public_key: 'ab'.repeat(32) }
   cy.intercept('GET', `${admin}/load-admin`, finalized)
   cy.contains('a', 'Finalize').click()
   cy.wait('@finalize')
@@ -23,10 +27,17 @@ it('shows locked features and skips Privacy after finalizing in the Free preview
 
   cy.get(privacy).click()
   cy.contains('Each voter’s choices are private.').should('be.visible')
-  cy.contains('Vote encryption is ready').should('not.exist')
+  cy.contains('Election unlocking key created').should('be.visible')
   cy.get('#add-another').should('not.exist')
   const upgrade = 'mailto:help@siv.org?subject=SIV%20Privacy%20Protectors%20upgrade'
   cy.contains('a', 'Pro feature').should('have.attr', 'href', upgrade)
   cy.viewport(375, 812)
+  cy.contains('code', finalized.threshold_public_key).should('be.visible')
+  cy.window().then((win) => {
+    cy.stub(win.navigator.clipboard, 'writeText').resolves().as('copy')
+  })
+  cy.get('[aria-label="Copy encryption address"]').click()
+  cy.get('@copy').should('have.been.calledWith', finalized.threshold_public_key)
+  cy.contains('[role="status"]', 'Copied').should('be.visible')
   cy.contains('a', 'Pro feature').should('be.visible')
 })
