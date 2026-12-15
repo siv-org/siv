@@ -2,6 +2,7 @@ import { UserOutlined } from '@ant-design/icons'
 import Head from 'next/head'
 import Image from 'next/image'
 import Link from 'next/link'
+import { h26fonts } from 'src/homepage2026/fonts'
 
 import { api } from '../api-helper'
 import logo from '../homepage/logo.png'
@@ -11,11 +12,38 @@ import { revalidate, useStored } from './useStored'
 
 const logoWidth = 45
 
-export const HeaderBar = (): JSX.Element => {
+export const HeaderBar = ({ community }: { community?: boolean }): JSX.Element => {
   const { user } = useUser()
   const { election_id, election_title } = useStored()
 
   const headerId = useDynamicHeaderbarHeight(election_title)
+
+  if (community)
+    return (
+      <header className={`bg-h26-bg px-4 sm:px-8 ${h26fonts}`} id={headerId}>
+        <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-3 border-0 border-b border-solid border-black/10">
+          <Link
+            className="flex h-11 shrink-0 items-center gap-3 text-h26-blue hover:no-underline"
+            href="/admin"
+            onClick={() => document.getElementById('main-content')?.scrollTo(0, 0)}
+          >
+            <Image alt="SIV" height={18} src="/logo.png" width={39} />
+            <span className="border-0 border-l border-solid border-h26-blue/20 pl-3 text-[11px] font-medium uppercase leading-4 tracking-[0.18em]">
+              Community
+            </span>
+          </Link>
+          <button
+            aria-label={`${user.name}, log out`}
+            className="group flex min-h-11 min-w-0 cursor-pointer items-center gap-2 rounded-lg border-0 bg-transparent p-0 text-sm text-h26-blue focus-visible:outline-h26-blue"
+            onClick={promptLogout}
+            type="button"
+          >
+            <UserOutlined aria-hidden="true" />
+            <span className="truncate group-hover:text-h26-blue/80">{user.name}</span>
+          </button>
+        </div>
+      </header>
+    )
 
   return (
     <div className="bg-gradient-to-r from-[#010b26] to-[#072054] text-white flex w-full justify-between" id={headerId}>

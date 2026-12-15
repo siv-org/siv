@@ -1,23 +1,26 @@
-import Link from 'next/link'
+import { LockKeyhole } from 'lucide-react'
 
-export const YourConventionsLink = () => {
-  return (
-    <Link className="text-inherit hover:no-underline" href="/admin/conventions">
-      <div className="pb-2 pl-2 pr-4 -ml-2 transition border-2 border-transparent border-solid rounded-lg cursor-pointer sm:pl-4 sm:-ml-4 hover:border-[#002868] mt-14">
-        <h2>
-          Your Conventions <BetaBadge />
-        </h2>
-        <p>
-          Reusable voter credentials, for multiple ballots throughout a day.{' '}
-          <span className="ml-3 text-blue-600 opacity-70">Go {'→'}</span>
-        </p>
-      </div>
-    </Link>
-  )
-}
-
-const BetaBadge = () => (
-  <span className="text-[11px] border-solid border border-[#002868]/70 relative bottom-[3px] text-[#002868]/90 font-bold p-1 rounded ml-1">
-    Beta
-  </span>
+export const YourConventionsLink = () => (
+  <section className="mt-5 flex flex-col gap-5 rounded-2xl border border-solid border-black/5 bg-stone-100/70 p-5 sm:px-8 sm:py-6 md:flex-row md:items-center md:justify-between">
+    <div className="text-h26-textSecondary">
+      <h2 className="my-0 flex flex-wrap items-center gap-x-3 gap-y-2 text-xl font-normal">
+        <span className="font-serif26">In-Person Conventions</span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-700">
+          <LockKeyhole aria-hidden="true" size={13} />
+          Pro feature
+        </span>
+      </h2>
+      <p className="mb-0 mt-2 text-balance md:tracking-[-0.015em]">
+        Let participants vote on their own devices, reusing one login for different ballots throughout a day.
+      </p>
+    </div>
+    {/* ponytail: use email until self-serve upgrades are available. */}
+    <a
+      aria-label="Upgrade to unlock Conventions by email"
+      className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border border-solid border-h26-green/30 bg-white px-5 font-medium text-h26-green transition-colors hover:border-h26-green hover:bg-h26-green/5 hover:no-underline focus-visible:outline-h26-green"
+      href="mailto:help@siv.org?subject=SIV%20Conventions%20upgrade"
+    >
+      Upgrade
+    </a>
+  </section>
 )

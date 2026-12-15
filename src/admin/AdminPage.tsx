@@ -2,11 +2,9 @@ import { useRouter } from 'next/router'
 
 import { GlobalCSS } from '../GlobalCSS'
 import { Head } from '../Head'
-import { AllYourElections } from './AllYourElections'
+import { AdminHome } from './AdminHome'
 import { useLoginRequired, useUser } from './auth'
 import { BallotDesign } from './BallotDesign/BallotDesign'
-import { YourConventionsLink } from './Conventions/YourConventionsLink'
-import { CreateNewElection } from './CreateNewElection'
 import { HeaderBar } from './HeaderBar'
 import { MarkedBallots } from './MarkedBallots/MarkedBallots'
 import { MobileMenu } from './MobileMenu'
@@ -27,22 +25,16 @@ export const AdminPage = (): JSX.Element => {
     <>
       <Head title="Create new election" />
 
-      <HeaderBar />
+      <HeaderBar community={!election_id} />
       <main className="flex w-full">
-        <Sidebar />
+        {election_id && <Sidebar />}
         <div
-          className="w-full p-4 overflow-auto absolute top-[66px] right-0 bottom-0 sm:left-[215px] sm:px-8 sm:w-auto"
+          className={`w-full p-4 overflow-auto absolute top-[66px] right-0 bottom-0 sm:px-8 ${
+            election_id ? 'sm:left-[215px] sm:w-auto' : 'bg-h26-bg'
+          }`}
           id="main-content"
         >
-          <MobileMenu />
-
-          {!election_id && (
-            <>
-              <AllYourElections />
-              <CreateNewElection />
-              <YourConventionsLink />
-            </>
-          )}
+          {election_id ? <MobileMenu /> : <AdminHome />}
 
           {section === 'privacy' && <SetPrivacyProtectors />}
           {section === 'ballot-design' && <BallotDesign />}
