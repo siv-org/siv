@@ -1,4 +1,4 @@
-import { ChartColumnIncreasing, Mail, ShieldCheck, Signature, Users } from 'lucide-react'
+import { ArrowLeft, ChartColumnIncreasing, Mail, ShieldCheck, Signature, Users } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useState } from 'react'
@@ -51,18 +51,18 @@ export const UpgradePage = (): JSX.Element => {
   // Already Pro (or grandfathered) — nothing to request
   if (!isFree)
     return (
-      <>
+      <div className="min-h-screen bg-h26-bg">
         <Head title="Upgrade" />
-        <HeaderBar />
+        <HeaderBar community />
         <main className="mx-auto max-w-[40rem] p-4 sm:p-8">
           <h1 className="my-0 text-2xl font-semibold text-[#010b26]">You’re on Pro</h1>
           <p className="mt-3 text-neutral-600">This account already has Pro access.</p>
-          <Link className="inline-block mt-6 text-h26-blue" href="/admin">
-            ← Back to admin
+          <Link className="inline-flex items-center gap-1.5 mt-6 text-h26-blue" href="/admin">
+            <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.75} /> Back to admin
           </Link>
         </main>
         <GlobalCSS />
-      </>
+      </div>
     )
 
   async function requestPro() {
@@ -87,12 +87,12 @@ export const UpgradePage = (): JSX.Element => {
   }
 
   return (
-    <>
+    <div className="min-h-screen bg-h26-bg">
       <Head title="Upgrade to Pro" />
-      <HeaderBar />
+      <HeaderBar community />
       <main className="mx-auto max-w-[52rem] px-4 py-6 sm:py-8">
-        <section className="overflow-hidden bg-white rounded-2xl border border-solid shadow-sm border-slate-200">
-          <header className="p-5 bg-slate-50 sm:p-8">
+        <section className="overflow-hidden bg-white rounded-2xl border border-solid border-black/5">
+          <header className="p-5 sm:p-8">
             <p className="mt-0 mb-2 text-xs font-semibold tracking-wider uppercase text-slate-500">
               For higher-stakes votes
             </p>
@@ -143,11 +143,14 @@ export const UpgradePage = (): JSX.Element => {
           </ul>
         </section>
 
-        <Link className="inline-block mt-5 text-sm text-slate-600 hover:text-h26-blue" href="/admin">
-          ← Back to admin
+        <Link
+          className="inline-flex items-center gap-1.5 mt-5 text-sm text-slate-600 hover:text-h26-blue"
+          href="/admin"
+        >
+          <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.75} /> Back to admin
         </Link>
       </main>
       <GlobalCSS />
-    </>
+    </div>
   )
 }
