@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useWindowDimensions } from 'src/protocol/useWindowDimensions'
 
+import { useUser } from '../auth'
 import { InvalidateVotersButton } from './InvalidateVotersButton'
 import { SendInvitationsButton } from './SendInvitationsButton'
 import { UnlockVotesButton } from './UnlockVotesButton'
@@ -16,6 +17,7 @@ export const TopBarButtons = ({
   num_approved: number
   num_voted: number
 }) => {
+  const { isFree } = useUser()
   const num_checked = checked.filter((c) => c).length
   const [error, set_error] = useState('')
   const { width } = useWindowDimensions()
@@ -23,7 +25,7 @@ export const TopBarButtons = ({
   return (
     <div className="flex justify-between mb-[5px]">
       <div className={`flex ${width < 400 ? 'flex-col' : 'flex-row'}`}>
-        <SendInvitationsButton {...{ checked, num_checked, set_error }} />
+        {!isFree && <SendInvitationsButton {...{ checked, num_checked, set_error }} />}
         <InvalidateVotersButton {...{ checked, clear_checked, num_checked, set_error }} />
       </div>
       {error && (

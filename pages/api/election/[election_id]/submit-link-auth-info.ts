@@ -1,5 +1,5 @@
 import { firebase, pushover, sendEmail } from 'api/_services'
-import { button, generateEmailLoginCode } from 'api/admin-login'
+import { button, generateEmailLoginCode } from 'api/admin-account/login'
 import { pusher } from 'api/pusher'
 import { validate as validateEmail } from 'email-validator'
 import { firestore } from 'firebase-admin'

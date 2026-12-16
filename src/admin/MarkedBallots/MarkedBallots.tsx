@@ -1,9 +1,23 @@
 import { useDecryptedVotes } from 'src/status/use-decrypted-votes'
 
+import { useUser } from '../auth'
+import { ProFeature } from '../ProFeature'
 import { DownloadAllButton } from './DownloadAllButton'
 import { EmbeddedPdf } from './EmbeddedPdf'
 
 export const MarkedBallots = () => {
+  const { isFree } = useUser()
+  if (!isFree) return <MarkedBallotList />
+
+  return (
+    <ProFeature title="Marked Ballots">
+      Turn digital votes into printable paper ballots. Preview individual marked ballots and download them all as a single
+      PDF for printing or auditing.
+    </ProFeature>
+  )
+}
+
+const MarkedBallotList = () => {
   const votes = useDecryptedVotes()
 
   return (

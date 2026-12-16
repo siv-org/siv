@@ -11,12 +11,14 @@ import { HeaderBar } from './HeaderBar'
 import { MarkedBallots } from './MarkedBallots/MarkedBallots'
 import { MobileMenu } from './MobileMenu'
 import { SetPrivacyProtectors } from './PrivacyPage/SetPrivacyProtectors'
+import { ProFeature } from './ProFeature'
 import { Sidebar } from './Sidebar'
 import { usePusher } from './usePusher'
+import { VerifyEmailBanner } from './VerifyEmailBanner'
 import { AddVoters } from './Voters/AddVoters'
 
 export const AdminPage = (): JSX.Element => {
-  const { loading, loggedOut } = useUser()
+  const { isFree, loading, loggedOut } = useUser()
   const { election_id, section } = useRouter().query
 
   useLoginRequired(loggedOut)
@@ -34,13 +36,20 @@ export const AdminPage = (): JSX.Element => {
           className="w-full p-4 overflow-auto absolute top-[66px] right-0 bottom-0 sm:left-[215px] sm:px-8 sm:w-auto"
           id="main-content"
         >
+          <VerifyEmailBanner />
           <MobileMenu />
 
           {!election_id && (
             <>
               <AllYourElections />
               <CreateNewElection />
-              <YourConventionsLink />
+              {isFree ? (
+                <ProFeature title="In-Person Conventions">
+                  Let participants vote on their own devices, reusing one login for different ballots throughout a day.
+                </ProFeature>
+              ) : (
+                <YourConventionsLink />
+              )}
             </>
           )}
 

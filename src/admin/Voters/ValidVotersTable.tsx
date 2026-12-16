@@ -3,6 +3,7 @@ import { validate as validateEmail } from 'email-validator'
 import { useReducer, useState } from 'react'
 import { api } from 'src/api-helper'
 
+import { useUser } from '../auth'
 import { revalidate, useStored } from '../useStored'
 import { CheckboxCell, CheckboxHeaderCell, hoverable } from './CheckboxCell'
 import { DeliveriesAndFailures } from './DeliveriesAndFailures'
@@ -27,6 +28,7 @@ export const ValidVotersTable = ({
   num_voted: number
   set_checked: (checked: boolean[]) => void
 }) => {
+  const { isFree } = useUser()
   const { election_id, esignature_requested, voters } = useStored()
   const [mask_tokens, toggle_tokens] = useReducer((state) => !state, true)
   const { last_selected, pressing_shift, set_last_selected } = use_multi_select()
@@ -81,8 +83,12 @@ export const ValidVotersTable = ({
               <br />
               auth token
             </th>
-            <th className="w-[50px]">invite queued</th>
-            <th className="w-[50px]">invite delivered</th>
+            {!isFree && (
+              <>
+                <th className="w-[50px]">invite queued</th>
+                <th className="w-[50px]">invite delivered</th>
+              </>
+            )}
             <th>voted</th>
             {esignature_requested && (
               <th
@@ -220,8 +226,12 @@ export const ValidVotersTable = ({
                   {shouldShowRegistrationColumns && <td className="text-center">{is_email_verified ? '✓' : ''}</td>}
                   <td className="font-mono text-[12px]">{mask_tokens ? mask(auth_token) : auth_token}</td>
 
-                  <QueuedCell {...{ invite_queued }} />
-                  <DeliveriesAndFailures {...mailgun_events} deliveries={voterInvites[email]} />
+                  {!isFree && (
+                    <>
+                      <QueuedCell {...{ invite_queued }} />
+                      <DeliveriesAndFailures {...mailgun_events} deliveries={voterInvites[email]} />
+                    </>
+                  )}
 
                   {has_voted ? (
                     <Tooltip placement="top" tooltip={timestampsTooltip}>

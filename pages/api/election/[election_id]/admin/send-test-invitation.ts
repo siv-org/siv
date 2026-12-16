@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from 'next'
 import { safeOrigin } from 'src/_shared/safeOrigin'
+import { isProAdmin } from 'src/admin/isProAdmin'
 
 import { firebase } from '../../../_services'
 import { buildSubject, send_invitation_email } from '../../../invite-voters'
@@ -11,6 +12,9 @@ export default async (req: NextApiRequest, res: NextApiResponse) => {
   // Confirm they're a valid admin that created this election
   const jwt = await checkJwtOwnsElection(req, res, election_id)
   if (!jwt.valid) return
+
+  // Pro feature check
+  if (!isProAdmin(jwt)) return res.status(402).json({ error: 'Email invitations require a Pro plan.' })
 
   const origin = safeOrigin(req)
   if (typeof origin !== 'string') return res.status(500).json(origin)

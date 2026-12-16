@@ -4,8 +4,8 @@ import { NextApiRequest, NextApiResponse } from 'next'
 import { safeOrigin } from 'src/_shared/safeOrigin'
 import { pick_random_bigint } from 'src/crypto/pick-random-bigint'
 
-import { firebase, sendEmail } from './_services'
-import { withApiErrorLogs } from './_with-api-error-logs'
+import { firebase, sendEmail } from '../_services'
+import { withApiErrorLogs } from '../_with-api-error-logs'
 
 export default withApiErrorLogs(async (req: NextApiRequest, res: NextApiResponse) => {
   let { email }: { email: string } = req.body

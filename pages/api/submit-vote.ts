@@ -10,6 +10,7 @@ import { EncryptedVote } from 'src/status/AcceptedVotes'
 import { firebase, pushover, sendEmail } from './_services'
 import { withApiErrorLogs } from './_with-api-error-logs'
 import { validateAuthToken } from './check-auth-token'
+import { FREE_VOTE_CAP_MESSAGE, isOverFreeVoteCap } from './election/is-over-free-vote-cap'
 import { pusher } from './pusher'
 
 export default withApiErrorLogs(async (req: NextApiRequest, res: NextApiResponse) => {
@@ -56,6 +57,26 @@ export default withApiErrorLogs(async (req: NextApiRequest, res: NextApiResponse
         pushover('Link submission when closed', `election: ${election_id}\nauth: ${auth}\nmessage: ${message}`),
       ])
       return res.status(400).json({ error: message })
+    }
+
+    // If free plan: cap votes at limit
+    if (await isOverFreeVoteCap(election, electionDoc)) {
+      await Promise.all([
+        electionDoc.collection('votes-rejected').doc(link_auth).set({
+          auth,
+          created_at: firestore.FieldValue.serverTimestamp(),
+          encrypted_vote,
+          headers: req.headers,
+          link_auth,
+          rejection: FREE_VOTE_CAP_MESSAGE,
+          voter_pubkey,
+        }),
+        pushover(
+          'Rejected vote at Free limit',
+          `election: ${election_id}\ncreator: ${election.creator}\nnum_votes: ${election.num_votes}`,
+        ),
+      ])
+      return res.status(400).json({ error: FREE_VOTE_CAP_MESSAGE })
     }
 
     // Store in db as 'votes-pending'
