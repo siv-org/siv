@@ -1,5 +1,5 @@
 import { UserOutlined } from '@ant-design/icons'
-import { Pencil } from 'lucide-react'
+import { PanelLeft, Pencil } from 'lucide-react'
 import Head from 'next/head'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -12,7 +12,13 @@ import { revalidate, useStored } from './useStored'
 
 const logoWidth = 45
 
-export const HeaderBar = ({ community, sidebar }: { community?: boolean; sidebar?: boolean }): JSX.Element => {
+export const HeaderBar = ({
+  community,
+  sidebar,
+}: {
+  community?: boolean
+  sidebar?: { collapsed: boolean; toggle: () => void }
+}): JSX.Element => {
   const { user } = useUser()
   const { election_id, election_title } = useStored()
 
@@ -135,8 +141,24 @@ export const HeaderBar = ({ community, sidebar }: { community?: boolean; sidebar
       className={`flex min-h-[76px] shrink-0 gap-4 bg-white px-4 sm:gap-8 sm:pl-0 sm:pr-8 ${h26fonts}`}
       id="admin-headerbar"
     >
-      <div className="flex shrink-0 items-center sm:w-60 sm:border-0 sm:border-r sm:border-solid sm:border-black/5 sm:bg-h26-bg/80 sm:pl-7">
+      <div
+        className={`flex shrink-0 items-center justify-between sm:w-[var(--sidebar-width)] sm:border-0 sm:border-r sm:border-solid sm:border-black/5 sm:bg-h26-bg/80 motion-safe:transition-[width] ${
+          sidebar.collapsed ? 'sm:relative sm:justify-center' : 'sm:pl-7 sm:pr-4'
+        }`}
+      >
         {homeLink}
+        <button
+          aria-controls="election-sidebar"
+          aria-expanded={!sidebar.collapsed}
+          aria-label="Toggle sidebar"
+          className={`hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-neutral-500 transition-colors hover:bg-black/5 hover:text-h26-blue focus-visible:outline-h26-blue sm:flex ${
+            sidebar.collapsed ? 'absolute top-full -mt-4 z-10' : ''
+          }`}
+          onClick={sidebar.toggle}
+          type="button"
+        >
+          <PanelLeft aria-hidden="true" size={17} strokeWidth={1.5} />
+        </button>
       </div>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-4 border-0 border-b border-solid border-black/5 py-2 text-[#010b26]">
         {electionTitle}

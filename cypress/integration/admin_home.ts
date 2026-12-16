@@ -125,6 +125,25 @@ describe('Election navigation', () => {
     cy.get('.sidebar [aria-label="Ballot Design complete"]').should('be.visible')
     cy.get('#main-content canvas').should('be.visible')
     cy.screenshot('election-desktop')
+    const toggle = 'button[aria-controls="election-sidebar"]'
+    cy.get('header a[href="/admin"]').parent().should('have.css', 'width', '240px')
+    cy.get('header img[alt="SIV"]').then((logo) => {
+      const top = logo[0].getBoundingClientRect().top
+      cy.get(toggle).click()
+      cy.get('#election-sidebar').should('have.css', 'width', '76px')
+      cy.get('header a[href="/admin"]').parent().should('have.css', 'width', '76px')
+      cy.get(toggle).should((button) => {
+        expect(logo[0].getBoundingClientRect().top).to.equal(top)
+        expect(button[0].getBoundingClientRect().top).to.be.greaterThan(logo[0].getBoundingClientRect().bottom)
+      })
+    })
+    cy.reload()
+    cy.get(toggle).should('have.attr', 'aria-expanded', 'false')
+    cy.get('#main-content canvas').should('be.visible')
+    cy.screenshot('election-collapsed')
+    cy.get(toggle).click()
+    cy.get('#election-sidebar').should('have.css', 'width', '240px')
+    cy.get(toggle).click()
     cy.viewport(375, 812)
     cy.contains('Step 3: Voters').click()
     cy.screenshot('election-mobile')

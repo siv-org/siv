@@ -18,9 +18,12 @@ import { useRouter } from 'next/router'
 import { promptLogout } from './auth'
 import { useStored } from './useStored'
 
-export const Sidebar = () => (
-  <div className="hidden w-60 shrink-0 sm:block">
-    <SidebarContent />
+export const Sidebar = ({ collapsed }: { collapsed: boolean }) => (
+  <div
+    className="hidden w-[var(--sidebar-width)] shrink-0 motion-safe:transition-[width] sm:block"
+    id="election-sidebar"
+  >
+    <SidebarContent collapsed={collapsed} />
   </div>
 )
 
@@ -32,12 +35,14 @@ const linkClasses =
 const SidebarLink = ({
   children: name,
   className = linkClasses,
+  collapsed,
   complete,
   icon: Icon,
   iconSize = 18,
   ...props
 }: React.ComponentProps<typeof Link> & {
   children: string
+  collapsed?: boolean
   complete?: boolean
   icon: LucideIcon
   iconSize?: number
@@ -47,7 +52,7 @@ const SidebarLink = ({
     <Link className={className} {...props}>
       <Icon aria-hidden="true" size={iconSize} />
       <span>{name}</span>
-      {complete !== undefined && (
+      {!collapsed && complete !== undefined && (
         <Status
           aria-label={`${name} ${complete ? 'complete' : 'incomplete'}`}
           className={`ml-auto ${complete ? 'text-h26-green' : 'text-neutral-400'}`}
@@ -59,13 +64,14 @@ const SidebarLink = ({
   )
 }
 
-export const SidebarContent = ({ closeMenu }: { closeMenu?: () => void }) => {
+export const SidebarContent = ({ closeMenu, collapsed = false }: { closeMenu?: () => void; collapsed?: boolean }) => {
   const { election_id, section } = useRouter().query
   const { ballot_design_finalized, threshold_public_key } = useStored()
 
   const supportProps = {
     className:
       'flex min-h-11 items-center gap-3 rounded-lg px-3 text-h26-textSecondary hover:bg-black/5 hover:no-underline',
+    collapsed,
     iconSize: 17,
   }
   const completed: Partial<Record<string, boolean>> = {
@@ -78,6 +84,7 @@ export const SidebarContent = ({ closeMenu }: { closeMenu?: () => void }) => {
     return (
       <SidebarLink
         aria-current={slug === section ? 'page' : undefined}
+        collapsed={collapsed}
         complete={completed[name]}
         href={`/admin/${election_id}/${slug}`}
         icon={Icon}
@@ -90,8 +97,14 @@ export const SidebarContent = ({ closeMenu }: { closeMenu?: () => void }) => {
   }
 
   return (
-    <aside className="sidebar flex h-full flex-col justify-between gap-8 overflow-y-auto border-0 border-r border-solid border-black/5 bg-h26-bg/80 px-4 pb-4 w-60">
-      <nav aria-label="Election">
+    <aside
+      className={`sidebar flex h-full flex-col justify-between gap-8 overflow-y-auto border-0 border-r border-solid border-black/5 bg-h26-bg/80 px-4 pb-4 w-60 sm:w-full ${
+        collapsed
+          ? 'border-t-[20px] border-t-transparent [&_span]:sr-only [&_h2]:sr-only [&_a]:justify-center [&_button]:justify-center'
+          : ''
+      }`}
+    >
+      <nav aria-label="Election" className={collapsed ? '[&_h2+a]:mt-4' : ''}>
         <Link className="mt-4 block px-3 text-2xl font-bold text-[#010b26] sm:hidden" href="/admin" onClick={closeMenu}>
           SIV
         </Link>
@@ -104,10 +117,10 @@ export const SidebarContent = ({ closeMenu }: { closeMenu?: () => void }) => {
             {adminLink('Marked Ballots', FileCheck2)}
 
             <Label>Public Pages</Label>
-            <SidebarLink href={`/election/${election_id}/vote`} icon={Vote} target="_blank">
+            <SidebarLink collapsed={collapsed} href={`/election/${election_id}/vote`} icon={Vote} target="_blank">
               Cast Vote
             </SidebarLink>
-            <SidebarLink href={`/election/${election_id}`} icon={ChartColumn} target="_blank">
+            <SidebarLink collapsed={collapsed} href={`/election/${election_id}`} icon={ChartColumn} target="_blank">
               Election Results
             </SidebarLink>
           </>
