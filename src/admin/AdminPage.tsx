@@ -56,15 +56,7 @@ export const AdminPage = (): JSX.Element => {
           {section === 'privacy' && <SetPrivacyProtectors />}
           {section === 'ballot-design' && <BallotDesign />}
           {section === 'voters' && <AddVoters />}
-          {section === 'marked-ballots' &&
-            (isFree ? (
-              <ProFeature plan="Government" title="Marked Ballots">
-                Turn digital votes into printable paper ballots. Preview individual marked ballots and download them all
-                as a single PDF for printing or auditing.
-              </ProFeature>
-            ) : (
-              <MarkedBallots />
-            ))}
+          {section === 'marked-ballots' && <MarkedBallots />}
         </div>
       </main>
       <GlobalCSS />
