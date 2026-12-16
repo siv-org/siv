@@ -1,5 +1,5 @@
 import { useRouter } from 'next/router'
-import { useEffect, useState } from 'react'
+import { Dispatch, useEffect, useState } from 'react'
 import { api } from 'src/api-helper'
 
 import { State } from '../vote-state'
@@ -7,10 +7,12 @@ import { decideMissingAuth, type MissingAuthDecision } from './decideMissingAuth
 
 export function MissingAuthInfoBanner({
   auth,
+  dispatch,
   election_id,
   state,
 }: {
   auth: string
+  dispatch: Dispatch<Record<string, string>>
   election_id: string
   state: State & { submitted_at: Date }
 }) {
@@ -51,11 +53,11 @@ export function MissingAuthInfoBanner({
         }
 
         const result = await response.json()
+        if (cancelled) return
         const decided = decideMissingAuth({ ...base, lookup: { ok: true, result } })
-        if (decided.action === 'cta' || decided.action === 'mark_complete')
-          patchVoteLocalStorage(election_id, { link_auth: decided.link_auth })
         if (decided.action === 'mark_complete')
-          patchVoteLocalStorage(election_id, { auth_added_at: new Date().toISOString() })
+          dispatch({ auth_added_at: new Date().toISOString(), link_auth: decided.link_auth })
+        else if (decided.action === 'cta' && !knownLinkAuth) dispatch({ link_auth: decided.link_auth })
 
         setOutcome(decided)
         setChecking(false)
@@ -69,7 +71,7 @@ export function MissingAuthInfoBanner({
     return () => {
       cancelled = true
     }
-  }, [auth, election_id, knownLinkAuth, state.auth_added_at, state.encrypted])
+  }, [auth, dispatch, election_id, knownLinkAuth, state.auth_added_at, state.encrypted])
 
   if (checking || outcome.action === 'skip' || outcome.action === 'fetch' || outcome.action === 'mark_complete')
     return null
@@ -92,14 +94,4 @@ export function MissingAuthInfoBanner({
       )}
     </div>
   )
-}
-
-function patchVoteLocalStorage(election_id: string, patch: Record<string, string>) {
-  try {
-    const voteKey = `voter-${election_id}-link`
-    const voteState = JSON.parse(localStorage.getItem(voteKey) || '{}')
-    localStorage.setItem(voteKey, JSON.stringify({ ...voteState, ...patch }))
-  } catch {
-    console.error('Error patching vote local storage', election_id, patch)
-  }
 }

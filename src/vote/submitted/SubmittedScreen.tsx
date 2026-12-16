@@ -44,7 +44,7 @@ export function SubmittedScreen({
     <NoSsr>
       <UnverifiedEmailModal />
       {voteAuth && !isPreviewSubmission(auth) && <InvalidatedVoteMessage auth={voteAuth} {...{ state }} />}
-      {!isPreviewSubmission(auth) && <MissingAuthInfoBanner {...{ auth, election_id, state }} />}
+      {!isPreviewSubmission(auth) && <MissingAuthInfoBanner {...{ auth, dispatch, election_id, state }} />}
 
       {!disabledLinkToStatusPage.includes(election_id) && (
         <Link
