@@ -19,7 +19,6 @@ const CodeMirrorComponent = (props: ReactCodeMirrorProps) => (
   <>
     <CodeMirror
       {...props}
-      autoFocus
       basicSetup={{ highlightActiveLine: false, highlightActiveLineGutter: false, indentOnInput: false }}
       extensions={[zebraStripes({ step: 2 })]}
       theme={theme}
