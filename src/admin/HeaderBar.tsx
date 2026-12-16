@@ -8,6 +8,7 @@ import { h26fonts } from 'src/homepage2026/fonts'
 import { api } from '../api-helper'
 import logo from '../homepage/logo.png'
 import { promptLogout, useUser } from './auth'
+import { IconTooltip } from './IconTooltip'
 import { revalidate, useStored } from './useStored'
 
 const logoWidth = 45
@@ -147,18 +148,20 @@ export const HeaderBar = ({
         }`}
       >
         {homeLink}
-        <button
-          aria-controls="election-sidebar"
-          aria-expanded={!sidebar.collapsed}
-          aria-label="Toggle sidebar"
-          className={`hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-neutral-500 transition-colors hover:bg-black/5 hover:text-h26-blue focus-visible:outline-h26-blue sm:flex ${
-            sidebar.collapsed ? 'absolute top-full -mt-4 z-10' : ''
-          }`}
-          onClick={sidebar.toggle}
-          type="button"
-        >
-          <PanelLeft aria-hidden="true" size={17} strokeWidth={1.5} />
-        </button>
+        <IconTooltip title="Toggle sidebar">
+          <button
+            aria-controls="election-sidebar"
+            aria-expanded={!sidebar.collapsed}
+            aria-label="Toggle sidebar"
+            className={`hidden h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent text-neutral-500 transition-colors hover:bg-black/5 hover:text-h26-blue focus-visible:outline-h26-blue sm:flex ${
+              sidebar.collapsed ? 'absolute top-full -mt-4 z-10' : ''
+            }`}
+            onClick={sidebar.toggle}
+            type="button"
+          >
+            <PanelLeft aria-hidden="true" size={17} strokeWidth={1.5} />
+          </button>
+        </IconTooltip>
       </div>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-4 border-0 border-b border-solid border-black/5 py-2 text-[#010b26]">
         {electionTitle}

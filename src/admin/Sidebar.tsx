@@ -16,6 +16,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/router'
 
 import { promptLogout } from './auth'
+import { IconTooltip } from './IconTooltip'
 import { useStored } from './useStored'
 
 export const Sidebar = ({ collapsed }: { collapsed: boolean }) => (
@@ -27,6 +28,7 @@ export const Sidebar = ({ collapsed }: { collapsed: boolean }) => (
   </div>
 )
 
+const logoutLabel = 'Logout'
 const stepIcons = { 'Ballot Design': FilePenLine, Privacy: ShieldCheck, Voters: Users }
 export const steps = Object.keys(stepIcons)
 const linkClasses =
@@ -49,18 +51,20 @@ const SidebarLink = ({
 }) => {
   const Status = complete ? CircleCheck : Circle
   return (
-    <Link className={className} {...props}>
-      <Icon aria-hidden="true" size={iconSize} />
-      <span>{name}</span>
-      {!collapsed && complete !== undefined && (
-        <Status
-          aria-label={`${name} ${complete ? 'complete' : 'incomplete'}`}
-          className={`ml-auto ${complete ? 'text-h26-green' : 'text-neutral-400'}`}
-          role="img"
-          size={16}
-        />
-      )}
-    </Link>
+    <IconTooltip title={collapsed ? name : undefined}>
+      <Link className={className} {...props}>
+        <Icon aria-hidden="true" size={iconSize} />
+        <span>{name}</span>
+        {!collapsed && complete !== undefined && (
+          <Status
+            aria-label={`${name} ${complete ? 'complete' : 'incomplete'}`}
+            className={`ml-auto ${complete ? 'text-h26-green' : 'text-neutral-400'}`}
+            role="img"
+            size={16}
+          />
+        )}
+      </Link>
+    </IconTooltip>
   )
 }
 
@@ -143,13 +147,15 @@ export const SidebarContent = ({ closeMenu, collapsed = false }: { closeMenu?: (
             Get help
           </SidebarLink>
         </nav>
-        <button
-          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-neutral-600 [font:inherit] hover:bg-black/5"
-          onClick={promptLogout}
-          type="button"
-        >
-          <LogOut aria-hidden="true" size={17} /> <span>Logout</span>
-        </button>
+        <IconTooltip title={collapsed ? logoutLabel : undefined}>
+          <button
+            className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-neutral-600 [font:inherit] hover:bg-black/5"
+            onClick={promptLogout}
+            type="button"
+          >
+            <LogOut aria-hidden="true" size={17} /> <span>{logoutLabel}</span>
+          </button>
+        </IconTooltip>
       </div>
     </aside>
   )

@@ -139,6 +139,8 @@ describe('Election navigation', () => {
     })
     cy.reload()
     cy.get(toggle).should('have.attr', 'aria-expanded', 'false')
+    cy.get('#election-sidebar a[href="/admin/123/voters"]').trigger('mouseover')
+    cy.contains('[role="tooltip"]', 'Voters').should('be.visible')
     cy.get('#main-content canvas').should('be.visible')
     cy.screenshot('election-collapsed')
     cy.get(toggle).click()
