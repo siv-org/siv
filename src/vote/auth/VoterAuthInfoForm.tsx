@@ -145,7 +145,7 @@ export const VoterAuthInfoForm = () => {
           // Store the email address locally so we can remind them later to check it
           if (email) localStorage.setItem(`registration-${link_auth}`, email)
 
-          // Seed auth_added_at for a future incomplete-voter /auth bounce (no redirect yet)
+          // Mark authentication complete before returning to the receipt.
           try {
             const voteKey = `voter-${election_id}-link`
             const voteState = JSON.parse(localStorage.getItem(voteKey) || '{}')
@@ -157,7 +157,7 @@ export const VoterAuthInfoForm = () => {
           }
 
           // Redirect back to submission screen
-          router.push(`${window.location.origin}/election/${election_id}/vote?auth=link&link_auth=${link_auth}`)
+          router.push(`/election/${election_id}/vote?auth=link&link_auth=${link_auth}`)
         }}
         ref={submitBtn}
         style={{ borderColor: '#002868', borderRadius: 10, margin: 0, padding: '14px 16px' }}
@@ -230,5 +230,5 @@ function Item({
 }
 
 function Row({ children }: { children: React.ReactNode }) {
-  return <div className="mb-5 flex flex-col gap-3 sm:flex-row">{children}</div>
+  return <div className="flex flex-col gap-3 mb-5 sm:flex-row">{children}</div>
 }

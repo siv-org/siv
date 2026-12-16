@@ -8,7 +8,7 @@ import { generateTrackingNum } from './tracking-num'
 import { useLocalStorageReducer } from './useLocalStorage'
 
 export type State = VoteData & {
-  auth_added_at?: string
+  auth_added_at?: null | string
   ballot_design?: Item[]
   ballot_design_finalized?: boolean
   custom_invitation_text?: string

@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/browser'
-import router, { useRouter } from 'next/router'
+import { useRouter } from 'next/router'
 import { Dispatch, useEffect, useState } from 'react'
 
 import { OnClickButton } from '../_shared/Button'
@@ -12,18 +12,15 @@ export const SubmitButton = ({
   auth,
   dispatch,
   election_id,
-  setRedirectingToAuth,
   state,
 }: {
   auth?: string
-  dispatch: Dispatch<Record<string, string>>
+  dispatch: Dispatch<Record<string, string> | { auth_added_at: null; link_auth: string; submitted_at: string }>
   election_id?: string
-  setRedirectingToAuth: Dispatch<boolean>
   state: State
 }) => {
   const [buttonText, setButtonText] = useState('Submit')
   const [expectedColumns, setExpectedColumns] = useState<null | string[]>(null)
-  const [authRedirectFailed, setAuthRedirectFailed] = useState<null | string>(null)
   const { embed } = useRouter().query as { embed?: string }
 
   useEffect(() => {
@@ -66,26 +63,16 @@ export const SubmitButton = ({
         return setExpectedColumns(null)
       }
 
-      // If auth is `link`, persist link_auth then redirect to /auth page
+      const submitted_at = new Date().toString()
       if (auth === 'link') {
-        const { link_auth, visit_to_add_auth } = await response.json()
-        // ponytail: keep showing the ballot while auth opens; save the submitted vote even if the redirect fails.
-        if (visit_to_add_auth) setRedirectingToAuth(true)
-        dispatch({ link_auth, submitted_at: new Date().toString() })
+        const { link_auth } = await response.json()
+        setExpectedColumns(null)
+        dispatch({ auth_added_at: null, link_auth, submitted_at })
         if (embed) window.parent.postMessage({ link_auth }, embed)
-
-        if (visit_to_add_auth) {
-          setExpectedColumns(null)
-          try {
-            if (!(await router.push(visit_to_add_auth))) setAuthRedirectFailed(visit_to_add_auth)
-          } catch {
-            setAuthRedirectFailed(visit_to_add_auth)
-          }
-          return
-        }
-      } else {
-        dispatch({ submitted_at: new Date().toString() })
+        return
       }
+
+      dispatch({ submitted_at })
       setExpectedColumns(null)
 
       // Scroll page to top
@@ -100,15 +87,7 @@ export const SubmitButton = ({
     election_id,
     embed,
     dispatch,
-    setRedirectingToAuth,
   ])
-
-  if (authRedirectFailed)
-    return (
-      <p className="text-right" role="status">
-        Vote submitted. <a href={authRedirectFailed}>Continue to the authentication step →</a>
-      </p>
-    )
 
   return (
     <>

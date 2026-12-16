@@ -12,7 +12,7 @@ export type MissingAuthDecision =
 
 type DecideInput = {
   auth: string
-  auth_added_at?: string
+  auth_added_at?: null | string
   election_id: string
   /** Ciphertext from local vote state; used when link_auth is unknown */
   encrypted?: Record<string, unknown>
