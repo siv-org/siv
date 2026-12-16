@@ -1,20 +1,7 @@
 /// <reference types="cypress-mailslurp" />
 
+/* global beforeEach, cy, Cypress, describe, expect, it */
 import { MatchOptionFieldEnum, MatchOptionShouldEnum } from 'mailslurp-client'
-/*
-
--[x] / admin
-    - [x] /${election_id}/ sub-pages:
-    - [x] /ballot
-    - [x] /observers
-    - [x] /observer/keygen
-    - [x] /voters
-  - [x] /vote -> EnterAuth
-  - [x] /vote w/ Auth
-  - [x] /${election_id}/ Status page
-  - [x] /observer/shuffle
-  - [x] /${election_id} status page has votes
-*/
 
 // Pick a random election name
 const election_name = 'test ' + String(Math.random()).slice(2, 10)
@@ -23,7 +10,7 @@ const election_name = 'test ' + String(Math.random()).slice(2, 10)
 let election_id = ''
 let observer_auth = ''
 const voter_auth_tokens = []
-const votes = []
+const votes = ['Mint', 'Pistachio']
 
 // 15 second timeout
 Cypress.config('defaultCommandTimeout', 15_000)
@@ -35,55 +22,49 @@ describe('Can create an election', () => {
 
   it('Can log into /admin w/ jwt cookie', { retries: 3 }, () => {
     cy.visit('/admin')
-    cy.wait(1000) // eslint-disable-line cypress/no-unnecessary-waiting
-    cy.contains('Your Existing Elections:')
+    cy.get('#election-title').should('be.visible')
   })
 
   it('Can create new election', () => {
+    cy.intercept('POST', '/api/create-election').as('create')
     cy.get('#election-title').type(election_name)
     cy.get('#election-title-save').click()
+    cy.wait('@create').then(({ response }) => {
+      expect(response.statusCode).to.eq(201)
+      election_id = response.body.election_id
+      cy.location('pathname').should('eq', `/admin/${election_id}/ballot-design`)
+      cy.contains('#admin-headerbar button', election_name).should('be.visible')
+      cy.contains('#admin-headerbar', `ID: ${election_id}`).should('be.visible')
+    })
+  })
 
-    cy.contains(`Managing: ${election_name}`)
-
-    // Save election_id
-    cy.get('.current-election > span')
-      .invoke('text')
-      .then((text) => {
-        election_id = text.trim().slice(4)
+  it('Can edit ballot design in Wizard and JSON modes', () => {
+    cy.contains('label', 'Question Title:').next().find('input').clear().type('Favorite flavor?')
+    cy.contains('span', /^JSON$/).click()
+    cy.intercept('POST', '**/admin/save-ballot-design', (req) => {
+      if (req.body.ballot_design.includes('Mint')) req.alias = 'saveMint'
+    })
+    cy.get('.cm-content')
+      .should('contain', 'Favorite flavor?')
+      .then(($editor) => {
+        const clipboardData = new DataTransfer()
+        clipboardData.setData('text/plain', $editor.text().replace('Chocolate', 'Mint'))
+        cy.wrap($editor).type('{selectall}').trigger('paste', { clipboardData })
       })
-  })
-
-  it('Can edit ballot design in Wizard Mode', () => {
-    cy.get('.title-input').type('abc')
-  })
-
-  it('Can edit ballot design in Text Mode', () => {
-    // Switch to text mode
-    cy.get('.mode-controls > :nth-child(2)').click()
-
-    // Modify 'Bill Clinton' line
-    cy.get(':nth-child(10) > .CodeMirror-line > [role="presentation"] > :nth-child(2)').type('FOO')
-
-    // Check if change is reflected in Wizard mode
-    cy.get('.mode-controls > :nth-child(1)').click()
-    cy.get(':nth-child(2) > .name-input').should('have.value', 'Bill CFOOlinton')
+    cy.wait('@saveMint').its('response.statusCode').should('eq', 201)
+    cy.contains('span', /^Wizard$/).click()
+    cy.get('input[value="Mint"]').should('be.visible')
   })
 
   it('Can finalize ballot design', () => {
-    // Locate & click the finalize button
-    cy.contains('Finalize').click()
-
-    // Expect to switch to observer tab
-    cy.contains('Verifying Observers').should('exist')
-
-    // Expect the ballot design checkbox in the sidebar to be 'checked'
-    cy.get('.sidebar input[type="checkbox"]').first().should('be.checked')
+    cy.contains('a', 'Finalize').click()
+    cy.location('pathname').should('eq', `/admin/${election_id}/privacy`)
+    cy.contains('h2', 'Privacy Protectors').should('be.visible')
+    cy.get('.sidebar [aria-label="Ballot Design complete"]').should('be.visible')
   })
 
-  it.skip('Can skip adding observers')
-
   const mailslurp_address = '1401ca7a-7e21-4ce6-b1ca-0188b65f81ea@mailslurp.com'
-  it('Can add extra Observers for keygen', () => {
+  it('Can add a Privacy Protector for keygen', () => {
     // Add an email address
     cy.get('input[type="text"]').first().type(mailslurp_address)
 
@@ -91,7 +72,7 @@ describe('Can create an election', () => {
     cy.contains('Finalize & Send Invitation').click()
   })
 
-  it('Can receive Observer invitation email', () => {
+  it('Can receive Privacy Protector invitation email', () => {
     const inboxId = mailslurp_address.split('@')[0]
 
     // Look for email invitation
@@ -112,9 +93,6 @@ describe('Can create an election', () => {
         }),
       )
       .then((email) => {
-        // Was email found?
-        expect(email).to.exist
-
         // Extract observer's auth token
         const match = email.body.match(/\?auth=[a-f0-9]{10}/)[0]
         observer_auth = match.split('=')[1]
@@ -124,7 +102,7 @@ describe('Can create an election', () => {
       })
   })
 
-  it('Can run observer keygen process', () => {
+  it('Can run Privacy Protector keygen process', () => {
     // Open observer tab,
     cy.visit(`/election/${election_id}/observer?auth=${observer_auth}`)
 
@@ -132,26 +110,20 @@ describe('Can create an election', () => {
       .contains('Which ✅ matches plaintext.')
 
     // Return to admin UI
-    cy.visit(`/admin/${election_id}/observers`)
-    cy.wait(1000) // eslint-disable-line cypress/no-unnecessary-waiting
-    cy.contains('✅ The Verifying Observers completed the Pre-Election setup.')
+    cy.visit(`/admin/${election_id}/privacy`)
+    cy.contains('The Privacy Protectors completed the Pre-Election setup.')
 
     // Save the observer's new private key, for later decryption
     cy.saveLocalStorage()
 
-    // Expect the observer checkbox in the sidebar to be 'checked'
-    cy.get('.sidebar input[type="checkbox"]').eq(1).should('be.checked')
+    cy.get('.sidebar [aria-label="Privacy complete"]').should('be.visible')
   })
 
   it('Can add voters', () => {
     // Switch to voter tab
     cy.get('.sidebar').contains('Voters').click()
 
-    // Input should be auto-focused
-    cy.focused()
-      .should('have.attr', 'id', 'textarea')
-      // Add 2 voters
-      .type('test1@siv.org{enter}test2@siv.org')
+    cy.get('.cm-content').should('have.focus').type('test1@siv.org{enter}test2@siv.org')
 
     // Hit Save button
     cy.get('#main-content').contains('Save').click()
@@ -162,61 +134,33 @@ describe('Can create an election', () => {
     // We'll extract the voter auth tokens directly, rather than sending emails
 
     // First we need to unmask them
-    cy.contains('auth token').click()
+    cy.contains('th', 'auth token').click()
 
     // Then we can extract the auth tokens
-    cy.get('#main-content table > tbody > tr > td:nth-child(4)')
-      .each(($el) => voter_auth_tokens.push($el.text()))
-      .then(() => {
-        expect(voter_auth_tokens).to.have.length(2)
-        cy.log('Found vote tokens: ' + voter_auth_tokens)
+    cy.contains('th', 'full').then(($header) => {
+      cy.get('#main-content table tbody tr').each(($row) => {
+        const token = $row.children().eq($header.index()).text()
+        expect(token).to.match(/^[a-f0-9]{10}$/)
+        voter_auth_tokens.push(token)
       })
+    })
   })
 
   it('voters can cast votes', () => {
     // For each voter auth token:
-    cy.wrap(voter_auth_tokens).each((token: string) => {
+    cy.wrap(voter_auth_tokens).each((token: string, index) => {
       // Visit 'Cast Vote' page
       cy.visit(`/election/${election_id}/vote`)
 
-      // Expect auth input to be selected
-      cy.get('input')
-        .should('have.focus')
-
-        // Enter voter token
-        .type(token)
-
-        // Hit Enter
-        .type('{enter}')
-
-      // Confirm it was accepted
+      cy.contains('label', 'Auth token')
+        .parent()
+        .find('input')
+        .type(token + '{enter}', { log: false })
       cy.contains('Your Voter Authorization Token is valid.').should('exist')
 
-      // Pick a vote option
-      // OR
-      // Write a write-in
-      let vote = ''
-
-      const will_write_in = Math.random() > 0.5
-      if (will_write_in) {
-        vote = (Math.random() + 1).toString(36).substring(7)
-        cy.get('#president-other').type(vote)
-      } else {
-        const choice = Math.floor(Math.random() * 3)
-        cy.get('input[type="radio"]')
-          .eq(choice)
-          .then(($el) => {
-            // Store our selection for later
-            vote = $el.val() as string
-            return $el
-          })
-          .click()
-      }
-
-      cy.then(() => {
-        cy.log(`voting for: ${vote}`)
-        votes.push(vote)
-      })
+      // Exercise both a listed option and a write-in on every run.
+      if (index === 0) cy.contains('label', votes[index]).click()
+      else cy.get('#vote-other').type(votes[index])
 
       // Submit vote
       cy.contains('a', 'Submit').click()
@@ -230,7 +174,6 @@ describe('Can create an election', () => {
 
     // Return to election admin page,
     cy.visit(`/admin/${election_id}/voters`)
-    cy.wait(1000) // eslint-disable-line cypress/no-unnecessary-waiting
 
     // Confirm both Voter rows are marked as voted
     cy.get('#main-content table > tbody > tr')
@@ -243,31 +186,24 @@ describe('Can create an election', () => {
     cy.contains('a', 'Unlock 2 Votes').should('exist').click()
 
     // Expect "Waiting on message"
-    cy.contains('Unlocking: Waiting on Observer').should('exist')
+    cy.contains('Unlocking: Waiting on Privacy Protector').should('exist')
   })
 
-  it('Observers can shuffle', () => {
+  it('Privacy Protectors can shuffle', () => {
     // Restore observer's local storage snapshot from keygen
     cy.restoreLocalStorage()
 
     // Open observer tab,
     cy.visit(`/election/${election_id}/observer?auth=${observer_auth}`)
 
-    // Wait for top bar to fully render
-    cy.wait(1000) // eslint-disable-line cypress/no-unnecessary-waiting
-
     // Switch to Shuffle tab
     cy.contains('After Election').should('exist').click()
-
-    // Wait for shuffle & decryption to complete
-    cy.wait(5000) // eslint-disable-line cypress/no-unnecessary-waiting
 
     // Expect at least one of the 2 sets of 2 decryption proofs to be verified.
     cy.contains('2 of 2 Decryption Proofs verified').should('exist')
   })
 
   it('Final results published', () => {
-    // election_id = '1637366404267'
     cy.visit(`/election/${election_id}`)
 
     // Expect 'Vote Totals' section to be present
@@ -280,7 +216,6 @@ describe('Can create an election', () => {
   })
 
   it('Delete test election at the end to cleanup', () => {
-    // cy.pause()
     cy.request(`api/election/${election_id}/delete-test-election`).then((response) => {
       expect(response.status).to.eq(201)
     })
