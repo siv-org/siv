@@ -64,9 +64,9 @@ describe('Community admin home', () => {
     cy.get('#election-title').type('  Community election  ')
     cy.get('#election-title-save').should('have.css', 'background-color', 'rgb(26, 107, 74)')
     cy.viewport(375, 812)
-    cy.window().then((win) => cy.stub(win, 'confirm').returns(false).as('confirmLogout'))
+    cy.window().then((win) => cy.stub(win, 'confirm').returns(false))
     cy.contains('header button', 'Ariana').click()
-    cy.get('@confirmLogout').should('have.been.calledOnce')
+    cy.window().its('confirm').should('have.been.calledOnce')
     cy.contains('nav a', 'Get help').should('have.attr', 'href', 'mailto:help@siv.org')
     cy.contains('nav a', 'Protocol overview').should('have.attr', 'href', '/protocol')
     cy.get('#election-title-save').should('be.visible')
@@ -89,5 +89,50 @@ describe('Community admin home', () => {
     cy.get('[role="alert"]').should('contain', 'Please try again')
     cy.get('#election-title').should('have.value', '  Community election  ')
     cy.get('#election-title-save').should('not.be.disabled')
+  })
+})
+
+describe('Election navigation', () => {
+  it('keeps the election ID and rename action in the manager header', () => {
+    cy.intercept('GET', '/api/validate-admin-jwt', { name: 'Ariana', valid: true })
+    cy.intercept('GET', '/api/election/123/admin/load-admin', {
+      election_id: '123',
+      election_title: 'Annual Board Election',
+    })
+    cy.intercept('POST', '/api/election/123/admin/rename-election', { statusCode: 200 }).as('rename')
+    cy.viewport(1280, 900)
+    cy.visit('/election/123/manager')
+    cy.contains('#admin-headerbar', 'ID: 123').should('be.visible')
+    cy.window().then((win) => cy.stub(win, 'prompt').returns('Annual Board'))
+    cy.contains('#admin-headerbar button', 'Board').click()
+    cy.wait('@rename').its('request.body').should('deep.equal', { new_title: 'Annual Board' })
+  })
+
+  it('keeps the election title available on desktop and mobile', () => {
+    cy.intercept('GET', '/api/validate-admin-jwt', { email_verified_at: 1, name: 'Ariana', plan: 'free', valid: true })
+    cy.intercept('GET', '/api/election/123/admin/load-admin', {
+      ballot_design_finalized: true,
+      election_id: '123',
+      election_title: 'Annual Board Election',
+      threshold_public_key: 'test',
+      voter_applications_allowed: true,
+    })
+    cy.intercept('GET', '/api/election/123/admin/get-server-decryption-key-status', { server_has_private_key: true })
+    cy.viewport(1280, 900)
+    cy.visit('/admin/123/voters')
+    cy.contains('header button', 'Annual Board Election').should('be.visible')
+    cy.viewport(375, 812)
+    cy.intercept('GET', '/api/validate-admin-jwt', { name: 'Ariana', plan: 'pro', valid: true })
+    cy.intercept('GET', '/api/election/123/admin/load-admin', {
+      election_id: '123',
+      election_title: 'Annual Board Election for the Community Association and its Regional Representatives',
+    })
+    cy.visit('/admin/123/privacy')
+    cy.contains('header button', 'Regional Representatives').should('be.visible')
+    cy.get('#admin-headerbar').then((header) => {
+      cy.get('#main-content').should((content) => {
+        expect(content[0].getBoundingClientRect().top).to.equal(header[0].getBoundingClientRect().bottom)
+      })
+    })
   })
 })

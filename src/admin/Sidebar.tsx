@@ -6,7 +6,7 @@ import { promptLogout } from './auth'
 import { useStored } from './useStored'
 
 export const Sidebar = () => (
-  <div className="hidden sm:block" style={{ height: 'calc(100vh - 66px)' }}>
+  <div className="hidden shrink-0 sm:block">
     <SidebarContent />
   </div>
 )

@@ -24,16 +24,14 @@ export const AdminPage = (): JSX.Element => {
   if (loading || loggedOut) return <p className="p-4 text-[21px]">Loading...</p>
 
   return (
-    <>
+    <div className="flex h-screen supports-[height:100dvh]:h-dvh flex-col">
       <Head title="Create new election" />
 
-      <HeaderBar community={!election_id} />
-      <main className="flex w-full">
+      <HeaderBar community sidebar={!!election_id} />
+      <main className="flex min-h-0 flex-1">
         {election_id && <Sidebar />}
         <div
-          className={`w-full p-4 overflow-auto absolute top-[66px] right-0 bottom-0 sm:px-8 ${
-            election_id ? 'sm:left-[215px] sm:w-auto' : 'bg-h26-bg'
-          }`}
+          className={`relative flex-1 overflow-auto p-4 sm:px-8 ${election_id ? '' : 'bg-h26-bg'}`}
           id="main-content"
         >
           <VerifyEmailBanner />
@@ -59,6 +57,6 @@ export const AdminPage = (): JSX.Element => {
           overflow: hidden;
         }
       `}</style>
-    </>
+    </div>
   )
 }
