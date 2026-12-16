@@ -1,4 +1,17 @@
-import { ApartmentOutlined, LinkOutlined, QuestionCircleOutlined, SnippetsOutlined } from '@ant-design/icons'
+import {
+  BookOpen,
+  ChartColumn,
+  Circle,
+  CircleCheck,
+  CircleHelp,
+  FileCheck2,
+  FilePenLine,
+  LogOut,
+  type LucideIcon,
+  ShieldCheck,
+  Users,
+  Vote,
+} from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 
@@ -6,120 +19,129 @@ import { promptLogout } from './auth'
 import { useStored } from './useStored'
 
 export const Sidebar = () => (
-  <div className="hidden shrink-0 sm:block">
+  <div className="hidden w-60 shrink-0 sm:block">
     <SidebarContent />
   </div>
 )
 
-export const steps = ['Ballot Design', 'Privacy', 'Voters']
-
+const stepIcons = { 'Ballot Design': FilePenLine, Privacy: ShieldCheck, Voters: Users }
+export const steps = Object.keys(stepIcons)
 const linkClasses =
-  'my-1 block cursor-pointer rounded-[5px] py-[3px] px-2 text-[16px] font-medium text-[#000c] transition-colors duration-50 ease-linear hover:bg-[#ffffff58] hover:text-black hover:no-underline'
+  'flex min-h-11 items-center gap-3 rounded-lg px-3 text-base font-medium text-slate-700 transition-colors hover:bg-black/[0.04] hover:no-underline aria-[current=page]:bg-h26-green/[0.07] aria-[current=page]:text-h26-green'
 
-export const SidebarContent = ({ closeMenu = () => {} }: { closeMenu?: () => void }) => {
+const SidebarLink = ({
+  children: name,
+  className = linkClasses,
+  complete,
+  icon: Icon,
+  iconSize = 18,
+  ...props
+}: React.ComponentProps<typeof Link> & {
+  children: string
+  complete?: boolean
+  icon: LucideIcon
+  iconSize?: number
+}) => {
+  const Status = complete ? CircleCheck : Circle
+  return (
+    <Link className={className} {...props}>
+      <Icon aria-hidden="true" size={iconSize} />
+      <span>{name}</span>
+      {complete !== undefined && (
+        <Status
+          aria-label={`${name} ${complete ? 'complete' : 'incomplete'}`}
+          className={`ml-auto ${complete ? 'text-h26-green' : 'text-neutral-400'}`}
+          role="img"
+          size={16}
+        />
+      )}
+    </Link>
+  )
+}
+
+export const SidebarContent = ({ closeMenu }: { closeMenu?: () => void }) => {
   const { election_id, section } = useRouter().query
   const { ballot_design_finalized, threshold_public_key } = useStored()
 
-  const completed: Record<(typeof steps)[number], boolean> = {
+  const supportProps = {
+    className:
+      'flex min-h-11 items-center gap-3 rounded-lg px-3 text-h26-textSecondary hover:bg-black/5 hover:no-underline',
+    iconSize: 17,
+  }
+  const completed: Partial<Record<string, boolean>> = {
     'Ballot Design': !!ballot_design_finalized,
     Privacy: !!threshold_public_key,
-    Voters: true,
   }
-  const urled = (s: string) => s.toLowerCase().replaceAll(' ', '-')
+
+  function adminLink(name: string, Icon: LucideIcon) {
+    const slug = name.toLowerCase().replaceAll(' ', '-')
+    return (
+      <SidebarLink
+        aria-current={slug === section ? 'page' : undefined}
+        complete={completed[name]}
+        href={`/admin/${election_id}/${slug}`}
+        icon={Icon}
+        key={name}
+        onClick={closeMenu}
+      >
+        {name}
+      </SidebarLink>
+    )
+  }
 
   return (
-    <div className="flex h-full w-[215px] flex-col justify-between overflow-y-auto bg-[#eee] pl-2 pr-[13px]">
-      <main>
-        <Link
-          className={`${linkClasses} hover:!bg-white/0 !p-0`}
-          href="/admin"
-          onClick={() => {
-            closeMenu()
-            const el = document.getElementById('main-content')
-            if (el) el.scrollTop = 0
-          }}
-        >
-          <h2 className="my-4 mx-2 text-2xl font-bold text-[#010b26] sm:hidden">SIV</h2>
+    <aside className="sidebar flex h-full flex-col justify-between gap-8 overflow-y-auto border-0 border-r border-solid border-black/5 bg-h26-bg/80 px-4 pb-4 w-60">
+      <nav aria-label="Election">
+        <Link className="mt-4 block px-3 text-2xl font-bold text-[#010b26] sm:hidden" href="/admin" onClick={closeMenu}>
+          SIV
         </Link>
-
         {election_id && (
           <>
-            {/* Election Management section */}
-            <>
-              <Label>
-                <ApartmentOutlined style={{ marginRight: 5 }} /> Election Management
-              </Label>
+            <Label>Election Management</Label>
+            {Object.entries(stepIcons).map(([name, Icon]) => adminLink(name, Icon))}
 
-              {steps.map((name) => (
-                <Link
-                  className={`${linkClasses} ${urled(name) === section ? '!bg-white' : ''}`}
-                  href={`/admin/${election_id}/${urled(name)}`}
-                  key={name}
-                  onClick={closeMenu}
-                >
-                  {name !== 'Voters' && (
-                    <input checked={completed[name]} className="relative bottom-0.5 mr-2" readOnly type="checkbox" />
-                  )}
-                  {name}
-                </Link>
-              ))}
-            </>
+            <Label>Post Election</Label>
+            {adminLink('Marked Ballots', FileCheck2)}
 
-            {/* Post Election section */}
-            <>
-              <Label>
-                <SnippetsOutlined style={{ marginRight: 5 }} />
-                Post Election
-              </Label>
-
-              <Link
-                className={`${linkClasses} ${'marked-ballots' === section ? '!bg-white' : ''}`}
-                href={`/admin/${election_id}/marked-ballots`}
-                onClick={closeMenu}
-              >
-                Marked Ballots
-              </Link>
-            </>
-
-            {/* Public pages section */}
-            <>
-              <Label>
-                <LinkOutlined style={{ marginRight: 5 }} />
-                Public Pages
-              </Label>
-
-              <Link className={linkClasses} href={`/election/${election_id}/vote`} target="_blank">
-                Cast Vote
-              </Link>
-              <Link className={linkClasses} href={`/election/${election_id}`} target="_blank">
-                Election Results
-              </Link>
-            </>
+            <Label>Public Pages</Label>
+            <SidebarLink href={`/election/${election_id}/vote`} icon={Vote} target="_blank">
+              Cast Vote
+            </SidebarLink>
+            <SidebarLink href={`/election/${election_id}`} icon={ChartColumn} target="_blank">
+              Election Results
+            </SidebarLink>
           </>
         )}
-      </main>
+      </nav>
 
-      <div className="pb-4">
-        <Label>
-          <QuestionCircleOutlined style={{ marginRight: 5 }} />
-          Support
-        </Label>
-
-        <Link className={linkClasses} href="/protocol" target="_blank">
-          Protocol Overview
-        </Link>
-        <Link className={linkClasses} href="mailto:help@siv.org">
-          Get Help
-        </Link>
-
-        <a className={`opacity-70 ${linkClasses}`} onClick={promptLogout}>
-          Logout
-        </a>
+      <div className="border-0 border-t border-solid border-h26-border pt-3 text-sm">
+        <nav aria-label="Support" className="flex flex-col gap-1">
+          <SidebarLink
+            {...supportProps}
+            href="/protocol"
+            icon={BookOpen}
+            prefetch={false}
+            rel="noreferrer"
+            target="_blank"
+          >
+            Protocol overview
+          </SidebarLink>
+          <SidebarLink {...supportProps} href="mailto:help@siv.org" icon={CircleHelp}>
+            Get help
+          </SidebarLink>
+        </nav>
+        <button
+          className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-neutral-600 [font:inherit] hover:bg-black/5"
+          onClick={promptLogout}
+          type="button"
+        >
+          <LogOut aria-hidden="true" size={17} /> <span>Logout</span>
+        </button>
       </div>
-    </div>
+    </aside>
   )
 }
 
 const Label = ({ children }: { children: React.ReactNode }) => (
-  <label className="block pl-2 mt-[30px] opacity-50">{children}</label>
+  <h2 className="mb-2 mt-7 px-3 text-[11px] font-medium tracking-wide text-neutral-500">{children}</h2>
 )

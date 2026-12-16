@@ -135,7 +135,9 @@ export const HeaderBar = ({ community, sidebar }: { community?: boolean; sidebar
       className={`flex min-h-[76px] shrink-0 gap-4 bg-white px-4 sm:gap-8 sm:pl-0 sm:pr-8 ${h26fonts}`}
       id="admin-headerbar"
     >
-      <div className="flex shrink-0 items-center sm:w-[215px] sm:pl-7">{homeLink}</div>
+      <div className="flex shrink-0 items-center sm:w-60 sm:border-0 sm:border-r sm:border-solid sm:border-black/5 sm:bg-h26-bg/80 sm:pl-7">
+        {homeLink}
+      </div>
       <div className="flex min-w-0 flex-1 items-center justify-end gap-4 border-0 border-b border-solid border-black/5 py-2 text-[#010b26]">
         {electionTitle}
         {account}

@@ -121,7 +121,13 @@ describe('Election navigation', () => {
     cy.viewport(1280, 900)
     cy.visit('/admin/123/voters')
     cy.contains('header button', 'Annual Board Election').should('be.visible')
+    cy.get('nav a[aria-current="page"]').should('contain', 'Voters')
+    cy.get('.sidebar [aria-label="Ballot Design complete"]').should('be.visible')
+    cy.get('#main-content canvas').should('be.visible')
+    cy.screenshot('election-desktop')
     cy.viewport(375, 812)
+    cy.contains('Step 3: Voters').click()
+    cy.screenshot('election-mobile')
     cy.intercept('GET', '/api/validate-admin-jwt', { name: 'Ariana', plan: 'pro', valid: true })
     cy.intercept('GET', '/api/election/123/admin/load-admin', {
       election_id: '123',
