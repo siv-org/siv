@@ -108,7 +108,7 @@ describe('Election navigation', () => {
     cy.wait('@rename').its('request.body').should('deep.equal', { new_title: 'Annual Board' })
   })
 
-  it('keeps the election title available on desktop and mobile', () => {
+  it('keeps the election title and Free upgrade link available on desktop and mobile', () => {
     cy.intercept('GET', '/api/validate-admin-jwt', { email_verified_at: 1, name: 'Ariana', plan: 'free', valid: true })
     cy.intercept('GET', '/api/election/123/admin/load-admin', {
       ballot_design_finalized: true,
@@ -122,6 +122,7 @@ describe('Election navigation', () => {
     cy.visit('/admin/123/voters')
     cy.contains('header button', 'Annual Board Election').should('be.visible')
     cy.get('nav a[aria-current="page"]').should('contain', 'Voters')
+    cy.get('nav a[href="/admin/upgrade"]').should('be.visible')
     cy.get('.sidebar [aria-label="Ballot Design complete"]').should('be.visible')
     cy.get('#main-content canvas').should('be.visible')
     cy.screenshot('election-desktop')
@@ -139,8 +140,8 @@ describe('Election navigation', () => {
     })
     cy.reload()
     cy.get(toggle).should('have.attr', 'aria-expanded', 'false')
-    cy.get('#election-sidebar a[href="/admin/123/voters"]').trigger('mouseover')
-    cy.contains('[role="tooltip"]', 'Voters').should('be.visible')
+    cy.get('#election-sidebar a[href="/admin/upgrade"]').trigger('mouseover')
+    cy.contains('[role="tooltip"]', 'Upgrade to Pro').should('be.visible')
     cy.get('#main-content canvas').should('be.visible')
     cy.screenshot('election-collapsed')
     cy.get(toggle).click()
@@ -148,6 +149,7 @@ describe('Election navigation', () => {
     cy.get(toggle).click()
     cy.viewport(375, 812)
     cy.contains('Step 3: Voters').click()
+    cy.get('nav a[href="/admin/upgrade"]:visible').should('have.length', 1)
     cy.screenshot('election-mobile')
     cy.intercept('GET', '/api/validate-admin-jwt', { name: 'Ariana', plan: 'pro', valid: true })
     cy.intercept('GET', '/api/election/123/admin/load-admin', {
@@ -161,5 +163,7 @@ describe('Election navigation', () => {
         expect(content[0].getBoundingClientRect().top).to.equal(header[0].getBoundingClientRect().bottom)
       })
     })
+    cy.contains('Step 2: Privacy').click()
+    cy.get('nav a[href="/admin/upgrade"]').should('not.exist')
   })
 })

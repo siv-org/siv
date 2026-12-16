@@ -1,4 +1,5 @@
 import {
+  ArrowUpCircle,
   BookOpen,
   ChartColumn,
   Circle,
@@ -15,7 +16,7 @@ import {
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 
-import { promptLogout } from './auth'
+import { promptLogout, useUser } from './auth'
 import { IconTooltip } from './IconTooltip'
 import { useStored } from './useStored'
 
@@ -69,15 +70,10 @@ const SidebarLink = ({
 }
 
 export const SidebarContent = ({ closeMenu, collapsed = false }: { closeMenu?: () => void; collapsed?: boolean }) => {
+  const { isFree } = useUser()
   const { election_id, section } = useRouter().query
   const { ballot_design_finalized, threshold_public_key } = useStored()
 
-  const supportProps = {
-    className:
-      'flex min-h-11 items-center gap-3 rounded-lg px-3 text-h26-textSecondary hover:bg-black/5 hover:no-underline',
-    collapsed,
-    iconSize: 17,
-  }
   const completed: Partial<Record<string, boolean>> = {
     'Ballot Design': !!ballot_design_finalized,
     Privacy: !!threshold_public_key,
@@ -132,21 +128,7 @@ export const SidebarContent = ({ closeMenu, collapsed = false }: { closeMenu?: (
       </nav>
 
       <div className="border-0 border-t border-solid border-h26-border pt-3 text-sm">
-        <nav aria-label="Support" className="flex flex-col gap-1">
-          <SidebarLink
-            {...supportProps}
-            href="/protocol"
-            icon={BookOpen}
-            prefetch={false}
-            rel="noreferrer"
-            target="_blank"
-          >
-            Protocol overview
-          </SidebarLink>
-          <SidebarLink {...supportProps} href="mailto:help@siv.org" icon={CircleHelp}>
-            Get help
-          </SidebarLink>
-        </nav>
+        <SupportLinks collapsed={collapsed} isFree={isFree} sidebar />
         <IconTooltip title={collapsed ? logoutLabel : undefined}>
           <button
             className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg border-0 bg-transparent px-3 text-neutral-600 [font:inherit] hover:bg-black/5"
@@ -164,3 +146,49 @@ export const SidebarContent = ({ closeMenu, collapsed = false }: { closeMenu?: (
 const Label = ({ children }: { children: React.ReactNode }) => (
   <h2 className="mb-2 mt-7 px-3 text-[11px] font-medium tracking-wide text-neutral-500">{children}</h2>
 )
+
+export const SupportLinks = ({
+  collapsed,
+  isFree,
+  sidebar = false,
+}: {
+  collapsed?: boolean
+  isFree: boolean
+  sidebar?: boolean
+}) => {
+  const supportLayout = `flex min-h-11 items-center gap-3 rounded-lg hover:no-underline ${
+    sidebar ? 'px-3' : 'max-[460px]:flex-col max-[460px]:gap-1 lg:px-3'
+  }`
+  const supportProps = {
+    className: `${supportLayout} text-h26-textSecondary hover:bg-black/5`,
+    collapsed,
+    iconSize: 17,
+  }
+  return (
+    <nav
+      aria-label="Support"
+      className={
+        sidebar
+          ? 'flex flex-col gap-1'
+          : 'flex justify-center gap-x-3 gap-y-1 text-center text-sm max-[460px]:justify-around max-[460px]:text-[13px] sm:gap-x-5 lg:sticky lg:bottom-0 lg:flex-col'
+      }
+    >
+      <SidebarLink {...supportProps} href="/protocol" icon={BookOpen} prefetch={false} rel="noreferrer" target="_blank">
+        Protocol overview
+      </SidebarLink>
+      <SidebarLink {...supportProps} href="mailto:help@siv.org" icon={CircleHelp}>
+        Get help
+      </SidebarLink>
+      {isFree && (
+        <SidebarLink
+          {...supportProps}
+          className={`${supportLayout} font-medium text-h26-green hover:bg-h26-green/5`}
+          href="/admin/upgrade"
+          icon={ArrowUpCircle}
+        >
+          Upgrade to Pro
+        </SidebarLink>
+      )}
+    </nav>
+  )
+}
