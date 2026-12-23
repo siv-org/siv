@@ -186,30 +186,15 @@ export function CustomizeVerificationNumber({
       )}
 
       {(step === 'write-down' || step === 'digits') && (
-        <div
-          className={[
-            'mt-1.5 w-full max-w-lg rounded-[20px] p-4 sm:p-6 md:p-7',
-            'bg-white/75 border border-white/80',
-            'shadow-[0_2px_12px_-4px_rgba(0,0,0,0.06),inset_0_1px_0_0_rgba(255,255,255,0.5)]',
-            'backdrop-blur-md',
-            'animate-[fadeInUp_0.45s_ease-out_both]',
-          ].join(' ')}
-        >
-          <h4 className="mt-2 mb-0 font-serif26 text-[1.35rem] font-normal tracking-tight text-h26-text md:text-[1.5rem]">
-            Customize{' '}
-            <span className="font-sans text-[0.8rem] font-normal text-h26-muted">
-              (
-              <a
-                className="no-underline text-h26-muted hover:text-blue-600/50"
-                href="https://docs.siv.org/research-in-progress/strengthened-verif-nums"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                why?
-              </a>
-              )
-            </span>
-          </h4>
+        <div className="w-full max-w-lg">
+          <a
+            className="text-[0.85rem] text-h26-green"
+            href="https://docs.siv.org/research-in-progress/strengthened-verif-nums"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            Why customize? →
+          </a>
 
           {step === 'write-down' && (
             <div className="mt-4">

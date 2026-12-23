@@ -82,7 +82,6 @@ export const AuthenticatedContent = ({ auth, election_id }: { auth: string; elec
             <Head>
               <title key="title">SIV: Vote Submitted</title>
             </Head>
-            <h1>Vote Submitted.</h1>
             <SubmittedScreen {...{ auth, dispatch, election_id, state }} />
           </>
         )

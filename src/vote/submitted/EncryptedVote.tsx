@@ -1,67 +1,21 @@
-import { Fragment } from 'react'
-
 import { State } from '../vote-state'
 
+const label = 'text-[13px] text-black/60'
+const value = 'm-0 mb-3 break-all font-mono text-xs leading-relaxed last:mb-0'
+
+/** Stacked rather than tabular, so the full ciphertext is readable on phones */
 export const EncryptedVote = ({ auth, columns, state }: { auth: string; columns: string[]; state: State }) => (
-  <div>
-    <table className="pb-3">
-      <thead>
-        <tr>
-          <th>auth</th>
-          {columns.map((c) => (
-            <th colSpan={2} key={c} style={{ WebkitTextSizeAdjust: 'none' }}>
-              {c}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {/* Column subheadings */}
-        <tr className="subheading">
-          <td></td>
-          {columns.map((c) => (
-            <Fragment key={c}>
-              <td>encrypted</td>
-              <td>lock</td>
-            </Fragment>
-          ))}
-        </tr>
-        <tr>
-          <td>{auth}</td>
-          {columns.map((key) => (
-            <Fragment key={key}>
-              <td className="monospaced text-[11px]">{state.encrypted[key]?.encrypted}</td>
-              <td className="monospaced text-[11px]">{state.encrypted[key]?.lock}</td>
-            </Fragment>
-          ))}
-        </tr>
-      </tbody>
-    </table>
-    <style jsx>{`
-      table {
-        border-collapse: collapse;
-        display: block;
-        overflow: auto;
-        overflow-wrap: break-word;
-      }
+  <dl className="m-0 rounded-lg bg-black/[0.03] p-4">
+    <dt className={label}>auth</dt>
+    <dd className={value}>{auth}</dd>
 
-      th,
-      td {
-        border: 1px solid #ccc;
-        padding: 3px 10px;
-        margin: 0;
-        max-width: 240px;
-      }
-
-      td.monospaced {
-        font-family: monospace;
-      }
-
-      th,
-      .subheading td {
-        font-size: 11px;
-        font-weight: 700;
-      }
-    `}</style>
-  </div>
+    {columns.map((c) => (
+      <div className="mb-3 last:mb-0" key={c}>
+        <dt className={label}>{c}: encrypted</dt>
+        <dd className={value}>{state.encrypted[c]?.encrypted}</dd>
+        <dt className={label}>{c}: lock</dt>
+        <dd className={value}>{state.encrypted[c]?.lock}</dd>
+      </div>
+    ))}
+  </dl>
 )

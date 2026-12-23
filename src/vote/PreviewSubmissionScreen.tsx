@@ -33,7 +33,6 @@ export function PreviewSubmissionBody({
       </Head>
 
       <PreviewSubmissionNotice />
-      <h1>Vote Submitted.</h1>
       <SubmittedScreen {...{ auth, dispatch, election_id, state: state as State & { submitted_at: Date } }} />
     </>
   )
