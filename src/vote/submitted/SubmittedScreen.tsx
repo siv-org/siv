@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, LockKeyhole } from 'lucide-react'
+import { ArrowUpRight, Check, LockKeyhole, ShieldCheck } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { Dispatch, useReducer } from 'react'
@@ -9,6 +9,7 @@ import { generateColumnNames } from '../generateColumnNames'
 import { isPreviewSubmission } from '../PreviewSubmissionScreen'
 import { State } from '../vote-state'
 import { AdvancedSecurityToolRow } from './AdvancedSecurityToolRow'
+import { CollapsibleSection } from './CollapsibleSection'
 import { DetailedEncryptionReceipt } from './DetailedEncryptionReceipt'
 import { EncryptedVote } from './EncryptedVote'
 import { InvalidatedVoteMessage } from './InvalidatedVoteMessage'
@@ -95,12 +96,11 @@ export function SubmittedScreen({
       )}
 
       {/* 3. Advanced security tools */}
-      <h2 className="mb-1.5 mt-12 text-[17px] font-semibold">Advanced security tools</h2>
-      <p className="m-0 mb-4 text-[15px] leading-relaxed text-black/60">
-        Optional ways to protect and check your vote.
-      </p>
-
-      <div className="overflow-hidden mb-8 rounded-xl border border-solid border-black/10">
+      <CollapsibleSection
+        description="Optional ways to protect and check your vote."
+        icon={ShieldCheck}
+        title="Advanced security tools"
+      >
         {/* 3a. Customize your Verification Number + 3b. Check with another device */}
         {voteAuth && <MalwareCheck auth={voteAuth} {...{ dispatch, election_id, state }} />}
 
@@ -140,7 +140,7 @@ export function SubmittedScreen({
             </div>
           )}
         </AdvancedSecurityToolRow>
-      </div>
+      </CollapsibleSection>
     </NoSsr>
   )
 }
