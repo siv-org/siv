@@ -44,9 +44,11 @@ export const CollapsibleSection = ({
         </button>
       </h2>
 
-      {/* Contents */}
+      {/* Contents. Soft navy shadow at the top only, as if tucked under the heading */}
       <SlideOpen isOpen={isOpen}>
-        <div className="border-0 border-t border-solid border-black/10">{children}</div>
+        <div className="border-0 border-t border-solid border-black/10 shadow-[inset_0_10px_10px_-10px_rgb(30_58_95/0.2)]">
+          {children}
+        </div>
       </SlideOpen>
     </section>
   )

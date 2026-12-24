@@ -79,7 +79,7 @@ export function SubmittedScreen({
 
       {/* 3. Advanced security tools */}
       <CollapsibleSection
-        description="Optional ways to protect and check your vote."
+        description="Additional ways to protect and check your vote."
         icon={ShieldCheck}
         title="Advanced security tools"
       >
