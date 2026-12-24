@@ -22,13 +22,13 @@ export const VerificationNumberInstructions = ({ election_id }: { election_id: s
         {/* 73px = 3 lines of text. onFocus: open if someone tabs to the link while it's hidden */}
         <div className="min-h-[73px] overflow-hidden" onFocus={() => setIsOpen(true)}>
           <p className="m-0">
-            <span className="font-medium">Make sure you can access your Verification Number later.</span> Write it down
-            on paper, or copy/paste it somewhere safe. You can also see it again by opening your voting link, but only
-            on the same device and browser you used to vote.
+            Once the election closes and results are published, you can find your vote on the Election Status page using
+            its Verification Number. To access your Verification Number, you can open your voting link again, but make
+            sure you open it on the same device, using the same browser you used to vote.
           </p>
 
           <p className="m-0 mt-4 font-semibold">After the results are published:</p>
-          <ol className="m-0 mt-1 space-y-1 pl-6">
+          <ol className="pl-6 m-0 mt-1 space-y-1">
             <li>
               Go to the{' '}
               <Link
@@ -53,7 +53,7 @@ export const VerificationNumberInstructions = ({ election_id }: { election_id: s
           <div className="mt-3 text-black/60">
             <span className="font-semibold text-h26-text">Finding your vote faster</span> - search the page for your
             Verification Number:
-            <ul className="m-0 mt-1 space-y-1 pl-6">
+            <ul className="pl-6 m-0 mt-1 space-y-1">
               <li>Computer: Ctrl+F (⌘F on a Mac)</li>
               <li>iPhone: Share button → &quot;Find on Page&quot;</li>
               <li>Android: ⋮ menu → &quot;Find in page&quot;</li>
