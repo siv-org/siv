@@ -18,7 +18,7 @@ export const CollapsibleSection = ({
   const [isOpen, toggle] = useReducer((isOpen) => !isOpen, false)
 
   return (
-    <section className="mb-8 mt-10 overflow-hidden rounded-xl border border-solid border-black/10 shadow-sm">
+    <section className="mb-8 mt-14 overflow-hidden rounded-xl border border-solid border-black/10 shadow-sm">
       {/* Heading, always visible. Pale slate while open */}
       <h2 className="m-0 font-normal">
         <button

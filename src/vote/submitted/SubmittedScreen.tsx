@@ -16,6 +16,7 @@ import { InvalidatedVoteMessage } from './InvalidatedVoteMessage'
 import { MissingAuthInfoBanner } from './MissingAuthInfoBanner'
 import { UnlockedVote } from './UnlockedVote'
 import { UnverifiedEmailModal } from './UnverifiedEmailModal'
+import { VerificationNumberInstructions } from './VerificationNumberInstructions'
 
 const disabledLinkToStatusPage = ['1764273267967', '1764288582801', '1778654905486', '1778786340160', '1783637746011']
 
@@ -43,14 +44,25 @@ export function SubmittedScreen({
       <UnverifiedEmailModal />
 
       {/* 1. Confirmation Message */}
-      {state.election_title && (
-        <>
-          <p className="m-0 text-sm font-medium tracking-wide leading-snug text-slate-600">{state.election_title}</p>
-          {/* Full-width line: absolute, so it can extend past <main> */}
-          <hr className="absolute inset-x-0 m-0 mt-4 border-0 border-b border-solid border-black/10" />
-        </>
-      )}
-      <h1 className="mb-6 mt-12 flex items-center gap-2.5 text-[28px] font-semibold leading-tight">
+      {/* Header: election title on the left, status page link on the right. Stacked on phones */}
+      <header className="flex flex-col gap-1 text-sm font-medium leading-snug sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
+        <span className="tracking-wide text-slate-600">{state.election_title}</span>
+        {!disabledLinkToStatusPage.includes(election_id) && (
+          <Link
+            as={`/election/${election_id}`}
+            className="flex shrink-0 items-center gap-1 text-[13px] text-h26-green"
+            href="/election/[election_id]"
+            target="_blank"
+          >
+            Election Status
+            <ArrowUpRight aria-hidden className="size-3.5" />
+          </Link>
+        )}
+      </header>
+      {/* Full-width line: absolute, so it can extend past <main> */}
+      <hr className="absolute inset-x-0 m-0 mt-4 border-0 border-b border-solid border-black/10" />
+
+      <h1 className="mb-6 mt-14 flex items-center gap-2.5 text-[28px] font-semibold leading-tight">
         Vote Submitted
         <span className="flex size-[22px] shrink-0 items-center justify-center rounded-full bg-h26-green text-white">
           <Check aria-hidden className="size-3.5" strokeWidth={3} />
@@ -63,37 +75,7 @@ export function SubmittedScreen({
       {/* 2. Verification number: what it is, how to use it, where it came from */}
       <UnlockedVote {...{ columns, state }} />
 
-      <h2 className="mb-1.5 mt-7 text-[17px] font-semibold">How to verify your vote:</h2>
-      <p className="m-0 text-[15px] leading-relaxed">
-        Once the election closes and votes are unlocked, you can find yours on the{' '}
-        <Link
-          as={`/election/${election_id}`}
-          className="font-semibold"
-          href="/election/[election_id]"
-          style={{ color: '#333' }}
-          target="_blank"
-        >
-          Election Status page
-        </Link>{' '}
-        using its <em>Verification #</em>.
-      </p>
-      <p className="m-0 mt-2.5 text-[15px] leading-relaxed text-black/60">
-        This secret <em>Verification #</em> is a random number, generated and encrypted on your own device.
-        <br />
-        No one else can possibly know it.
-      </p>
-
-      {!disabledLinkToStatusPage.includes(election_id) && (
-        <Link
-          as={`/election/${election_id}`}
-          className="mt-5 flex items-center justify-center gap-1.5 rounded-lg border border-solid border-h26-green/30 px-2 py-3 text-[13px] font-semibold text-h26-green sm:px-5 sm:text-[15px] transition-colors hover:bg-h26-green/5 hover:no-underline sm:inline-flex"
-          href="/election/[election_id]"
-          target="_blank"
-        >
-          Click here to visit the Election Status page.
-          <ArrowUpRight aria-hidden className="size-4" />
-        </Link>
-      )}
+      <VerificationNumberInstructions {...{ election_id }} />
 
       {/* 3. Advanced security tools */}
       <CollapsibleSection

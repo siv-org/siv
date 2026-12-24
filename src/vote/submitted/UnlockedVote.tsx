@@ -7,7 +7,7 @@ export const UnlockedVote = ({ columns, state }: { columns: string[]; state: Sta
   <div className="overflow-hidden rounded-xl border border-solid border-black/10 shadow-sm">
     {/* Top: verification number section */}
     <div className="bg-[#eaf5ee] px-4 py-5 text-center">
-      <p className="m-0 text-[13px] font-medium text-h26-green">Verification number</p>
+      <p className="m-0 text-[13px] font-medium text-h26-green">Verification Number</p>
       <p className="m-0 mt-1 whitespace-nowrap text-[28px] font-semibold leading-tight tracking-wide tabular-nums text-h26-text">
         {state.tracking?.padStart(14, '0')}
       </p>
