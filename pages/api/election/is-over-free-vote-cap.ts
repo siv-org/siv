@@ -13,7 +13,7 @@ type ElectionCapFields = {
 }
 
 /** Returns `true` when a free admin hits their election vote cap.
- * TODO: Update the stamp on account upgrade. */
+ * TODO: Update the stamp on account upgrade, and refresh their JWT cookie (it still holds the old plan). */
 export async function isOverFreeVoteCap(
   election: ElectionCapFields,
   electionDoc: { update: (data: { cached_creator_plan: 'free' | 'pro' }) => Promise<unknown> },
