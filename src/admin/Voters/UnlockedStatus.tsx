@@ -63,40 +63,60 @@ function NotifyVotersUnlocked({
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const notifiedAll = notified_unlocked === unlocked_votes.length
-  if (notifiedAll) return <b className="font-semibold">Voters notified.</b>
-  if (error) return <span className="text-red-500">Notifying error: {error}</span>
+  const total = unlocked_votes.length
+  const notified = notified_unlocked || 0
+  const remaining = total - notified
+  const notifiedAll = notified === total
+  if (notifiedAll)
+    return (
+      <b className="font-semibold">
+        Notified {total}/{total}.
+      </b>
+    )
 
-  return !loading ? (
-    <a
-      className="font-semibold cursor-pointer"
-      onClick={async () => {
-        setLoading(true)
-        setError('')
+  async function notify() {
+    if ((notified > 0 || error) && !confirm(`Notify remaining ${remaining} voter${remaining === 1 ? '' : 's'}?`)) return
 
-        const response = await api(`election/${election_id}/admin/notify-unlocked`)
-        revalidate(election_id)
+    setLoading(true)
+    setError('')
 
-        // Error handling
-        if (response.status !== 200) {
-          // Time outs don't include detailed info
-          if (response.status === 504) setError('Timed out — some emails may have been sent.')
-          else {
-            // Other errors include sent/remaining counts
-            const body = await response.json().catch(() => null)
-            const detail = body?.sent != null ? ` (sent ${body.sent}, remaining ${body.remaining})` : ''
-            setError((body?.error || response.statusText || 'Unknown error') + detail)
-          }
-        }
+    const response = await api(`election/${election_id}/admin/notify-unlocked`)
+    revalidate(election_id)
 
-        setTimeout(() => setLoading(false), 500)
-      }}
-    >
-      Notify voters? {notified_unlocked ? <b className="font-light">(Sent to {notified_unlocked})</b> : ''}
-    </a>
-  ) : (
-    <span className="font-semibold animate-pulse">
-      Notifying...&nbsp; <Spinner />
-    </span>
+    // Error handling
+    if (response.status !== 200) {
+      // Time outs don't include detailed info
+      if (response.status === 504) setError('Timed out — some emails may have been sent.')
+      else {
+        // Other errors include sent/remaining counts
+        const body = await response.json().catch(() => null)
+        const detail = body?.sent != null ? ` (sent ${body.sent}, remaining ${body.remaining})` : ''
+        setError((body?.error || response.statusText || 'Unknown error') + detail)
+      }
+    }
+
+    setTimeout(() => setLoading(false), 500)
+  }
+
+  return (
+    <>
+      {notified > 0 && (
+        <b className="font-semibold">
+          Notified {notified}/{total}.{' '}
+        </b>
+      )}
+      {error && (
+        <span className="text-red-500">{error.startsWith('Timed out') ? error : `Notifying error: ${error}`} </span>
+      )}
+      {!loading ? (
+        <a className="font-semibold cursor-pointer" onClick={notify}>
+          {notified > 0 || error ? `Notify remaining ${remaining}?` : `Notify ${total} voter${total === 1 ? '' : 's'}?`}
+        </a>
+      ) : (
+        <span className="font-semibold animate-pulse">
+          Notifying...&nbsp; <Spinner />
+        </span>
+      )}
+    </>
   )
 }
